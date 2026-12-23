@@ -1652,8 +1652,16 @@
   <div class="card" style="margin-top:14px">
     <div style="display:flex;align-items:center;gap:12px">
       <div style="flex:1"><b>Rare-gear rules in your pickit</b>
-        <div class="hint" id="rareMasterHint" style="margin-top:2px">All 18 slot recipes below are written into every generated pickit. Turn off to generate without them.</div></div>
+        <div class="hint" id="rareMasterHint" style="margin-top:2px">Choose which rare gear rules to include.</div></div>
       <div class="switch" id="swRareGear"><i></i></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:13px">
+      <div style="flex:1"><label for="rareTier"><b>Minimum rare item tier</b></label>
+        <div class="hint">A tier 14 map can drop low-tier gear. Lower this to check more rares. The score still applies. Jewels and Fracture rules stay unchanged.</div></div>
+      <select id="rareTier" style="width:155px" aria-label="Minimum rare item tier">
+        <option value="1">Tier 1+</option><option value="2">Tier 2+</option><option value="3">Tier 3+</option>
+        <option value="4" selected>Tier 4+ (default)</option><option value="5">Tier 5</option>
+      </select>
     </div>
     <div class="rare-strict-row" style="display:flex;align-items:center;gap:14px;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)">
       <div style="flex:1"><b style="font-size:12.5px">Strictness</b>
@@ -1674,7 +1682,7 @@
           <h2 id="rareTitle" style="margin:0">Pick a slot</h2>
           <button type="button" class="ghost mini" id="rareCopyAll" style="font-size:11px;padding:4px 11px">Copy all rules</button>
         </div>
-        <div class="hint" id="rareListHint">Rare-gear WeightedSum rules — every stat verified against the bot's mod list, weights from live max-rolls. All 18 slots are written into every generated pickit (toggle above to turn the whole set off).</div>
+        <div class="hint" id="rareListHint">Select a gear type to see its pickup rules.</div>
         <div id="rareList"></div>
       </div>
     </div>
@@ -4255,17 +4263,10 @@ async function loadRare(){
       s.appendChild(b);}}
   try{const rrsp=await api().rare_recipes();
     window.rareRecipes=(rrsp&&rrsp.slots)||{};window.rareGearOn=!!(rrsp&&rrsp.enabled);
+    $("rareTier").value=rrsp.min_tier||"4";
     window.rareStrict=(rrsp&&rrsp.strictness)||"balanced";
   }catch(e){window.rareRecipes={};window.rareGearOn=true;window.rareStrict="balanced";}  // default matches config (on) so the switch never reads OFF while rules still generate
   $("swRareGear").classList.toggle("on",!!window.rareGearOn);
-  // Slot count comes from the API, not the markup — the two hints below said
-  // "17 slots" for a whole release after the 18th (Jewel) was wired in.
-  const nSlots=Object.keys(window.rareRecipes||{}).length;
-  if(nSlots){
-    const mh=$("rareMasterHint"),lh=$("rareListHint");
-    if(mh)mh.textContent=`All ${nSlots} slot recipes below are written into every generated pickit. Turn off to generate without them.`;
-    if(lh)lh.textContent=`Rare-gear WeightedSum rules — every stat verified against the bot's mod list, weights from live max-rolls. All ${nSlots} slots are written into every generated pickit (toggle above to turn the whole set off).`;
-  }
   paintStrict();
   renderRare();
   const _ca=$("rareCopyAll");
@@ -4276,6 +4277,18 @@ async function loadRare(){
   if(f){$("swMrFlasks").classList.toggle("on",!!f.enabled);
     $("mrFlaskLines").textContent=(f.lines||[]).join("\n");}
 }
+$("rareTier").onchange=async()=>{
+  const tier=$("rareTier");tier.disabled=true;
+  const previous=window.rareRecipes?.Boots?.item_tier||"4";
+  try{
+    const reply=await api().set_rare_min_tier(tier.value);
+    if(!reply.ok)throw Error();
+    const data=await api().rare_recipes();
+    window.rareRecipes=data.slots;tier.value=data.min_tier;renderRare();
+    toast("Rare item tier saved. Generate a new pickit to apply it.");
+  }catch(e){tier.value=previous;toast("Could not refresh the tier. Reopen this tab to check it.");}
+  finally{tier.disabled=false;}
+};
 $("swRareGear").onclick=async()=>{
   const el=$("swRareGear");const on=!el.classList.contains("on");
   el.classList.toggle("on",on);window.rareGearOn=on;
@@ -4295,13 +4308,13 @@ $("swMrFlasks").onclick=async()=>{
   el.classList.toggle("on",on);await api().set_magic_rare_flasks(on);toast(on?"Best flasks: ON":"Best flasks: OFF");};
 function rareAllRuleCount(){
   const rec=window.rareRecipes||{};let n=0;
-  for(const s of Object.keys(rec)){const r=rec[s];if(r&&r.lines)n+=r.lines.length;}
+  for(const s of Object.keys(rec)){const r=rec[s];if(window.rareGearOn&&r&&r.enabled!==false&&r.lines)n+=r.lines.length;}
   return n;
 }
 function rareAllText(){
   const rec=window.rareRecipes||{};const parts=[];
   for(const slot of Object.keys(rec)){
-    const r=rec[slot];if(!r||!r.lines||!r.lines.length)continue;
+    const r=rec[slot];if(!window.rareGearOn||!r||r.enabled===false||!r.lines||!r.lines.length)continue;
     parts.push("// -- Rare "+slot);parts.push(r.lines.join("\n"));parts.push("");}
   return parts.join("\n").trim();
 }
@@ -4322,20 +4335,20 @@ function renderRare(){
   const wrows=r.weights.map(w=>`<tr><td>${esc(w.label)}</td>
       <td style="text-align:right;font-family:Consolas,ui-monospace,monospace;font-weight:600">${w.w}</td>
       <td style="color:var(--dim);font-size:11px;font-family:Consolas,ui-monospace,monospace">${esc(w.stat)}</td></tr>`).join("");
-  const live=!!window.rareGearOn;
   const slotOn=r.enabled!==false;
+  const live=!!window.rareGearOn&&slotOn;
+  const recipes=Object.values(window.rareRecipes||{});
+  const enabled=window.rareGearOn?recipes.filter(x=>x.enabled!==false).length:0;
+  $("rareMasterHint").textContent=enabled+" of "+recipes.length+" gear types enabled. Generate a new pickit after changes.";
+  $("rareListHint").textContent="The bot checks the base, item tier and score. Other pickup rules can still keep an item.";
+  $("rareCopyAll").disabled=!enabled;
+  $("rareCopyAll").textContent="Copy enabled rules ("+rareAllRuleCount()+")";
   const statsText=r.weights.map(w=>`${w.label}\t${w.w}\t${w.stat}`).join("\n");
   const rulesText=r.lines.join("\n");
   const STRICT_NICE={"":"Default",looser:"Looser",balanced:"Balanced",strict:"Strict",very_strict:"Very strict"};
   const gLevel=window.rareStrict||"balanced";
   const perfectStats=(Number(r.threshold)/100).toFixed(1);
   const overriding=!!r.strictness_override;
-  // Concrete example: each stat at its T1 max roll ≈ 100 points (weights are
-  // 100 ÷ T1 max), so name enough of this slot's top stats to clear the cutoff.
-  const _need=Math.max(2,Math.round(Number(r.threshold)/100));
-  const _exStats=r.weights.slice(0,_need).map(w=>w.label);
-  const exampleTxt=_exStats.map(s=>"T1 "+s).join(" + ");
-  const examplePts=_exStats.length*100;
   const el=$("rareList");
   el.innerHTML=
     `<div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--border);
@@ -4344,13 +4357,13 @@ function renderRare(){
        <div style="flex:1;min-width:0">
          <b style="font-size:13px">Include ${esc(rareSel)} in your pickit</b>
          <div class="hint" style="margin-top:2px">${slotOn
-            ? "On — these "+r.lines.length+" rules are written into every generated pickit."
-            : "Off — this slot is skipped. Nothing for "+esc(rareSel)+" reaches the bot."}</div>
+            ? (live?r.lines.length+" rules will be included.":"Turn on rare gear above to use this slot.")
+            : "This slot is excluded from rare scoring."}</div>
        </div>
      </div>
      <div style="margin:10px 0;${slotOn?"":"opacity:.5"}"><span class="pill" style="${live
       ?"color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:color-mix(in srgb,var(--ok) 8%,transparent)"
-      :"color:var(--dim)"}">${live?"LIVE — written into every generated pickit":"OFF — not in generated pickits (switch above)"}</span></div>
+      :"color:var(--dim)"}">${live?"Included in the next pickit":"Off · preview only"}</span></div>
      <div style="display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;margin:12px 0 14px">
        <div><div style="color:var(--dim);font-size:10.5px;letter-spacing:.7px">WEIGHTEDSUM ≥</div>
          <div style="font-family:Georgia,serif;font-size:24px;color:var(--gold)">${esc(r.threshold)}</div></div>
@@ -4376,7 +4389,7 @@ function renderRare(){
           : `Following the <b>global dial</b> (<b>${esc(STRICT_NICE[gLevel])}</b>) — the highlighted level above. Pick a different one to override only ${esc(rareSel)}.`}
      </div>
      <div class="hint" style="margin:0 0 14px;padding:8px 11px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;${slotOn?"":"opacity:.5"}">
-       <span style="color:var(--gold)">Example →</span> a <b>${esc(exampleTxt)}</b> rare scores ≈ <b>${examplePts}</b>, so it clears ≥ ${esc(r.threshold)} and is <b style="color:var(--ok)">kept</b>. A single mediocre stat (well under ${esc(r.threshold)}) is skipped.
+       Score example · ${Number(r.threshold)-1} points falls short. ${esc(r.threshold)} points meets this score requirement. The item must also match a listed base and any minimum tier.
      </div>
      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
        <div style="color:var(--dim);font-size:10.5px;letter-spacing:.7px">SCORED STATS</div>
@@ -4395,7 +4408,7 @@ function renderRare(){
     if(rec)rec.enabled=on;                       // keep the local copy honest
     await api().set_rare_slot(rareSel,on);
     renderRare();
-    toast(rareSel+(on?" is in your pickit":" removed — regenerate to apply"));
+    toast(rareSel+(on?" enabled":" disabled")+". Generate a new pickit to apply changes.");
   };
   // per-slot strictness. The EFFECTIVE level is highlighted (override if set,
   // else the inherited global) so there's never a confusing second copy of it.

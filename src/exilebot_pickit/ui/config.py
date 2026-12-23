@@ -121,6 +121,7 @@ DEFAULT_CONFIG = {
     "rare_gear_enabled": True,
     # Strictness dial for those recipes: looser/balanced/strict/very_strict —
     # scales every slot's WeightedSum cutoff. balanced = the tuned defaults.
+    "rare_min_tier": "4",
     "rare_strictness": "balanced",
     # Per-slot strictness overrides {slot: level}. A slot NOT listed follows the
     # global dial above; a listed slot uses its own level (Body Armour strict,
@@ -201,7 +202,7 @@ GAME_KEYS = (
     "league", "min_exalt", "min_exalt_gear", "min_exalt_unique",
     "output_base", "bot_folder", "auto_copy", "backup_count",
     "category_enabled", "history", "magic_rare_flasks", "rare_gear_enabled",
-    "rare_strictness", "rare_strictness_slots", "known_leagues",
+    "rare_min_tier", "rare_strictness", "rare_strictness_slots", "known_leagues",
     "include_bases", "auto_floor", "auto_floor_pct", "filter_hide_rest",
     "base_quality", "base_min_level", "item_states", "last_gen_prices",
     "last_gen_version", "profiles", "active_profile", "active_preset",

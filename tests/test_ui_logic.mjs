@@ -350,4 +350,17 @@ function test(label, fn) {
   });
 }
 
+test("copy enabled rare rules respects the master and slot switches", () => {
+  const box = {window: {rareGearOn:true, rareRecipes:{
+    Dagger:{enabled:true, lines:["Storm Dagger"]},
+    Trap:{enabled:false, lines:["Heavy Trap"]}}}};
+  vm.runInNewContext(pull("rareAllRuleCount")+"\n"+pull("rareAllText"),box);
+  assert.equal(box.rareAllRuleCount(),1);
+  assert.match(box.rareAllText(),/Storm Dagger/);
+  assert.doesNotMatch(box.rareAllText(),/Heavy Trap/);
+  box.window.rareGearOn=false;
+  assert.equal(box.rareAllRuleCount(),0);
+  assert.equal(box.rareAllText(),"");
+});
+
 console.log(`\n${passed} UI-logic checks passed`);

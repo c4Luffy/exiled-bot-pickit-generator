@@ -1735,3 +1735,21 @@ def test_headless_detects_league_for_active_game(tmp_path, monkeypatch, capsys):
 def test_generate_rejects_nonfinite_floors(api, floor):
     assert api.generate("Standard", floor, 0) == {"error": "floors must be finite numbers"}
     assert api.status()["running"] is False
+
+
+def test_rare_tier_preview_matches_output_and_item_check(api):
+    from exilebot_pickit.data.rare import rules
+    assert api.rare_recipes()["min_tier"] == "4"
+    api.set_rare_min_tier("2")
+    api.set_rare_slot_strictness("Dagger", "looser")
+    snap = api._snapshot()
+    preview = api.rare_recipes()["slots"]
+    body = rules.rare_gear_body(mults=api._rare_slot_mults(snap), min_tier=snap["rare_min_tier"])
+    assert preview["Dagger"]["item_tier"] == "2"
+    assert all(line in body and '[ItemTier] >= "2"' in line for line in preview["Dagger"]["lines"])
+    assert all("[ItemTier]" not in line for line in preview["Jewel"]["lines"])
+    row = api._rare_rows(snap, "Storm Dagger", "Rare")[0]
+    assert int(row["threshold"]) == int(preview["Dagger"]["threshold"]) == 200
+    assert "item tier 2" in row["detail"]
+    api.set_rare_min_tier("99")
+    assert api.rare_recipes()["min_tier"] == "4"

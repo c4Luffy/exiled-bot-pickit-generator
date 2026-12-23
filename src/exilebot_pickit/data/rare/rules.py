@@ -639,7 +639,11 @@ def scaled_threshold(spec: dict, mult: float = 1.0) -> int:
     return int(round(float(spec["threshold"]) * mult))
 
 
-def _slot_lines(spec: dict, mult: float = 1.0) -> list:
+def equipment_tier(value):
+    return str(value) if str(value) in ("1", "2", "3", "4", "5") else "4"
+
+
+def _slot_lines(spec: dict, mult: float = 1.0, min_tier="4") -> list:
     """One validated rule line per base for a slot spec.
 
     Post-# order: hard gates (required minimums) first, then the WeightedSum
@@ -654,7 +658,7 @@ def _slot_lines(spec: dict, mult: float = 1.0) -> list:
     gates = "".join(f'[{sid}] >= "{v}" && '
                     for sid, v in spec.get("gates", {}).items())
     cutoff = scaled_threshold(spec, mult)
-    tier = spec.get("item_tier")
+    tier = equipment_tier(min_tier) if spec.get("item_tier") else None
     tier_gate = f'[ItemTier] >= "{tier}" && ' if tier else ""
     return [
         f'[Type] == "{base}" && {tier_gate}'
@@ -664,7 +668,7 @@ def _slot_lines(spec: dict, mult: float = 1.0) -> list:
     ]
 
 
-def rare_gear_body(disabled=None, mult: float = 1.0, mults: dict | None = None) -> list:
+def rare_gear_body(disabled=None, mult: float = 1.0, mults: dict | None = None, min_tier="4") -> list:
     """Rule lines for all enabled rare-gear slots, each under its own
     ``// -- Rare {slot}`` sub-header. The caller adds the major section banner.
     Empty when everything is off.
@@ -683,15 +687,15 @@ def rare_gear_body(disabled=None, mult: float = 1.0, mults: dict | None = None) 
         body.append(f"// -- Rare {slot} ({len(spec['bases'])} bases, "
                     f"WeightedSum >= {scaled_threshold(spec, m)}) "
                     + "-" * 20)
-        body.extend(_slot_lines(spec, m))
+        body.extend(_slot_lines(spec, m, min_tier))
         body.append("")
     return body
 
 
-def rare_gear_example_lines(slot: str, mult: float = 1.0) -> list:
+def rare_gear_example_lines(slot: str, mult: float = 1.0, min_tier="4") -> list:
     """The exact emitted lines for one slot, for tab display (== output)."""
     spec = RARE_GEAR.get(slot)
-    return _slot_lines(spec, mult) if spec else []
+    return _slot_lines(spec, mult, min_tier) if spec else []
 
 
 def rare_gear_slots() -> list:

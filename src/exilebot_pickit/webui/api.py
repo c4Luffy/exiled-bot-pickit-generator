@@ -37,7 +37,7 @@ _SETTABLE = {
     "base_quality", "base_min_level", "backup_count",
     "copy_filter_to_game", "poe2_filter_dir", "filter_theme",
     "magic_rare_flasks", "known_leagues", "rare_gear_enabled",
-    "rare_strictness", "rare_strictness_slots",
+    "rare_min_tier", "rare_strictness", "rare_strictness_slots",
     "filter_hide_rest",
     "setup_done",
     "poe1_map_tiers",
@@ -1147,6 +1147,7 @@ class AppApi:
         ``enabled`` too — a slot that's off is skipped when the pickit is built.
         """
         from exilebot_pickit.data.rare import rules as rare_rules
+        tier = rare_rules.equipment_tier(self.cfg.get("rare_min_tier"))
         off = self.rare_slot_disabled()
         level = self.cfg.get("rare_strictness", rare_rules.DEFAULT_STRICTNESS)
         overrides = self.cfg.get("rare_strictness_slots", {}) or {}
@@ -1160,7 +1161,7 @@ class AppApi:
                 # the cutoff shown must be the one that will be WRITTEN — i.e.
                 # after the strictness dial, or the tab lies about the pickit
                 "threshold": rare_rules.scaled_threshold(spec, mult),
-                "item_tier": spec["item_tier"],
+                "item_tier": tier if spec["item_tier"] else None,
                 "enabled": slot not in off,
                 "strictness": eff,                 # effective level for this slot
                 "strictness_override": ovr,        # "" when inheriting global
@@ -1168,10 +1169,10 @@ class AppApi:
                     {"stat": sid, "w": w,
                      "label": rare_rules.STAT_LABELS.get(sid, sid)}
                     for sid, w in spec["weights"].items()],
-                "lines": rare_rules.rare_gear_example_lines(slot, mult),
+                "lines": rare_rules.rare_gear_example_lines(slot, mult, tier),
             }
         return {"enabled": bool(self.cfg.get("rare_gear_enabled", True)),
-                "strictness": level,
+                "min_tier": tier, "strictness": level,
                 "strictness_levels": list(rare_rules.STRICTNESS_LEVELS),
                 "slots": slots}
 
@@ -1187,6 +1188,15 @@ class AppApi:
             ovr = overrides.get(slot, "")
             out[slot] = rr.strictness_mult(ovr if ovr in rr.STRICTNESS_LEVELS else level)
         return out
+
+    def set_rare_min_tier(self, value):
+        from exilebot_pickit.data.rare.rules import equipment_tier
+        previous = self.cfg.get("rare_min_tier", "4")
+        self.cfg["rare_min_tier"] = equipment_tier(value)
+        if not _save(self.cfg):
+            self.cfg["rare_min_tier"] = previous
+            return {"ok": False}
+        return {"ok": True}
 
     def set_rare_strictness(self, level):
         """Set the GLOBAL rare-gear strictness dial (the default for every slot)."""
@@ -2548,6 +2558,7 @@ class AppApi:
             "base_min_level": int(self.cfg.get("base_min_level", 82)),
             "magic_rare_flasks": bool(self.cfg.get("magic_rare_flasks", True)),
             "rare_gear_enabled": bool(self.cfg.get("rare_gear_enabled", True)),
+            "rare_min_tier": self.cfg.get("rare_min_tier", "4"),
             "rare_strictness": self.cfg.get("rare_strictness", "balanced"),
             "rare_strictness_slots": dict(self.cfg.get("rare_strictness_slots", {}) or {}),
         }
@@ -2836,7 +2847,8 @@ class AppApi:
                 _rgst = (snap.get("item_states", {}) or {}).get("_raregear", {})
                 _off = {s for s, v in _rgst.items() if not v.get("enabled", True)}
                 # per-slot strictness (each slot's override, else the global dial)
-                _rg = rare_gear_body(disabled=_off, mults=self._rare_slot_mults(snap))
+                _rg = rare_gear_body(disabled=_off, mults=self._rare_slot_mults(snap),
+                                     min_tier=snap.get("rare_min_tier", "4"))
                 if _rg:
                     out += [""] + _rg
             excdis = self._excbase_disabled(snap)
@@ -4236,12 +4248,13 @@ class AppApi:
                      "fix": f"Magic & Rare → switch {slot} back on."}]
         stats = [{"stat": rare_rules.STAT_LABELS.get(sid, sid), "w": w}
                  for sid, w in spec["weights"].items()]
+        cutoff = rare_rules.scaled_threshold(spec, self._rare_slot_mults(snap)[slot])
+        tier = rare_rules.equipment_tier(snap.get("rare_min_tier"))
+        gate = f"item tier {tier} or higher and " if spec["item_tier"] else ""
         return [{"kind": "depends", "rule": f"Rare gear · {slot}",
-                 "detail": f"This base is covered and the slot is on, so it comes down to the "
-                           f"rolls: the bot adds up the stats below and takes it at "
-                           f"{spec['threshold']}+. The copied text doesn't carry the rolls, so "
-                           f"the bot makes this call in-game, not here.",
-                 "weights": stats, "threshold": spec["threshold"]}]
+                 "detail": f"This rule requires {gate}a score of {cutoff} or more. "
+                           "The bot checks the actual rolls in game.",
+                 "weights": stats, "threshold": str(cutoff)}]
 
     # poe.ninja writes mods as "[EnergyShield|Energy Shield]" markup over a value
     # range; the game writes the shown name and a rolled number.

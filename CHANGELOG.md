@@ -6,6 +6,14 @@ download lives.
 
 ---
 
+## [v4.60.1] — 2026-12-23 — Choose the minimum rare item tier
+
+- Choose the minimum rare item tier in Magic & Rare. The default stays at tier 4. Lower it to check more drops without changing the score. Jewels and Fracture rules are unchanged.
+- The item checker now shows your chosen tier and score, including per-slot settings.
+- Disabled slots show as off. Copy enabled rules skips them and respects the main switch.
+
+Generate a new pickit to apply changes.
+
 ## [v4.60.0] — 2026-12-23 — More PoE 2 gear and updated rare rules
 
 - Added 18 endgame bases across one-handed swords, two-handed swords, daggers, traps, talismans and bucklers in Magic & Rare, Fracture, Exceptional and Craft Bases.
