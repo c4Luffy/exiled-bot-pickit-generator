@@ -3951,8 +3951,8 @@ function craftCount(){$("craftCount").textContent=
   `${craftList.filter(b=>b.enabled).length} / ${craftList.length} enabled.`;}
 // Sidebar grouping of the craft slot categories.
 const CRAFT_GROUPS=[["Armour",["Body Armours","Helmets","Gloves","Boots"]],
-  ["Weapons",["Spears","Quarterstaves","Crossbows","Bows","Staves","Wands"]],
-  ["Off-hand",["Foci"]],["Jewellery",["Amulets","Rings"]]];
+  ["Weapons",["One Hand Swords","Two Hand Swords","Daggers","Traps","Talismans","One Hand Maces","Two Hand Maces","Sceptres","Spears","Quarterstaves","Crossbows","Bows","Staves","Wands"]],
+  ["Off-hand",["Shields","Bucklers","Foci","Quivers"]],["Jewellery",["Amulets","Rings","Belts"]]];
 function buildCraftSide(){
   const s=$("craftSide");s.innerHTML="";
   const cats=[...new Set(craftList.map(b=>b.cat))];
@@ -4032,8 +4032,8 @@ $("craftSearch").addEventListener("input",()=>craftList.length&&renderCraftGrid(
 let excCats=[];
 let excFilter="all";
 const EXC_GROUPS=[["Armour",["Body Armours","Helmets","Gloves","Boots"]],
-  ["Weapons",["One Hand Maces","Sceptres","Spears","Wands","Two Hand Maces","Quarterstaves","Staves","Bows","Crossbows"]],
-  ["Off-hand",["Shields","Foci","Quivers"]],["Accessories",["Belts"]]];
+  ["Weapons",["One Hand Swords","Two Hand Swords","Daggers","Traps","Talismans","One Hand Maces","Sceptres","Spears","Wands","Two Hand Maces","Quarterstaves","Staves","Bows","Crossbows"]],
+  ["Off-hand",["Shields","Bucklers","Foci","Quivers"]],["Accessories",["Belts"]]];
 function excCount(){
   let total=0,on=0;
   for(const c of excCats)for(const b of c.bases){total++;if(b.enabled)on++;}
@@ -4238,8 +4238,8 @@ function renderFracture(){
 /* ── rare (by gear slot — WeightedSum recipes, written into every pickit) ── */
 const RARE_SLOTS=[["Armour",["Body Armour","Helmet","Gloves","Boots"]],
   ["Jewellery",["Amulet","Ring","Belt"]],
-  ["Off-hand",["Focus","Quiver"]],
-  ["Weapons",["Bow","Crossbow","Quarterstaff","Spear","Mace","Sceptre","Wand","Staff"]],
+  ["Off-hand",["Shield","Buckler","Focus","Quiver"]],
+  ["Weapons",["One Hand Sword","Two Hand Sword","Dagger","Trap","Talisman","Bow","Crossbow","Quarterstaff","Spear","Mace","Sceptre","Wand","Staff"]],
   ["Jewels",["Jewel"]]];
 let rareSel="Body Armour";
 async function loadRare(){

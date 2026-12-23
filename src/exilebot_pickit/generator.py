@@ -459,8 +459,7 @@ def build_base_rules(min_quality: int = 25, min_level: int = 82, progress_callba
 #  picked up at all, instead of being hauled home and vendored after ID.
 #
 #  These are best-effort meta picks (verified to exist in the base list); they are
-#  toggleable in the Craft Bases tab and easy to swap here. Sword/axe/mace are
-#  intentionally omitted.
+#  toggleable in the Craft Bases tab and easy to swap here.
 # ─────────────────────────────────────────────────────────────────────────────
 
 # Item classes in game order, grouped — the roadmap shared by Craft Bases and
@@ -504,7 +503,19 @@ _CRAFT_BEST_BASES: dict = {
     "Helmets":       [("Imperial Greathelm", "STR"), ("Freebooter Cap", "DEX"),   ("Ancestral Tiara", "INT")],
     "Gloves":        [("Massive Mitts", "STR"),      ("Polished Bracers", "DEX"), ("Sirenscale Gloves", "INT")],
     "Boots":         [("Tasalian Greaves", "STR"),   ("Drakeskin Boots", "DEX"),  ("Sekhema Sandals", "INT")],
+    "Shields": [("Tawhoan Tower Shield", "STR"), ("Golden Targe", "STR/DEX"), ("Blacksteel Crest Shield", "STR/INT")],
     "Foci":          [("Tasalian Focus", "INT"), ("Sacred Focus", "INT")],
+    "One Hand Swords": [('Molten Shortsword', 'STR/DEX'), ('Machete', 'STR/DEX'), ('Messer', 'STR/DEX')],
+    "Two Hand Swords": [('Greatsword', 'STR/DEX'), ('Holy Longsword', 'STR/DEX'), ('Balanced Longsword', 'STR/DEX')],
+    "Daggers": [('Storm Dagger', 'DEX/INT'), ('Honed Dagger', 'DEX/INT'), ('Ornate Knife', 'DEX/INT')],
+    "Traps": [("Arsonist's Trap", 'DEX/INT'), ('Voltaic Trap', 'DEX/INT'), ('Heavy Trap', 'DEX/INT')],
+    "Talismans": [('Thunder Talisman', 'STR/INT'), ('Ashbark Talisman', 'STR/INT'), ('Jade Talisman', 'STR/INT')],
+    "Bucklers": [('Desert Buckler', 'DEX'), ('Ancient Buckler', 'DEX'), ('Gutspike Buckler', 'DEX')],
+    "One Hand Maces": [("Molten Hammer", "STR"), ("Fortified Hammer", "STR")],
+    "Two Hand Maces": [("Massive Greathammer", "STR"), ("Ironwood Greathammer", "STR")],
+    "Sceptres": [("Wrath Sceptre", "STR/INT"), ("Shrine Sceptre", "STR/INT")],
+    "Quivers": [("Visceral Quiver", ""), ("Volant Quiver", "")],
+    "Belts": [("Fine Belt", ""), ("Heavy Belt", "")],
     "Spears":        [("Flying Spear", "STR/DEX"), ("Grand Spear", "STR/DEX")],
     "Quarterstaves": [("Dreaming Quarterstaff", "DEX/INT"), ("Razor Quarterstaff", "DEX/INT")],
     "Crossbows":     [("Desolate Crossbow", "STR/DEX"), ("Flexed Crossbow", "STR/DEX")],

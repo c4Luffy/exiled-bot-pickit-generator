@@ -1,6 +1,6 @@
 {
  "_comment": "Self-updating game data. The app fetches this file from the main branch on startup (6h interval). When a PoE2 patch adds/renames droppable bases, unique categories, tablets, splinters, wombgifts, runes or chance bases, edit THIS file - no new exe needed. Bad edits are rejected by the app's validator (it keeps built-in data), but keep JSON valid.",
- "version": 2,
+ "version": 3,
  "base_types": {
   "Body Armours": [
    [
@@ -374,6 +374,90 @@
    [
     "Penetrating Quiver",
     0
+   ]
+  ],
+  "One Hand Swords": [
+   [
+    "Molten Shortsword",
+    2
+   ],
+   [
+    "Machete",
+    2
+   ],
+   [
+    "Messer",
+    2
+   ]
+  ],
+  "Two Hand Swords": [
+   [
+    "Greatsword",
+    3
+   ],
+   [
+    "Holy Longsword",
+    3
+   ],
+   [
+    "Balanced Longsword",
+    3
+   ]
+  ],
+  "Daggers": [
+   [
+    "Storm Dagger",
+    2
+   ],
+   [
+    "Honed Dagger",
+    2
+   ],
+   [
+    "Ornate Knife",
+    2
+   ]
+  ],
+  "Traps": [
+   [
+    "Arsonist's Trap",
+    3
+   ],
+   [
+    "Voltaic Trap",
+    3
+   ],
+   [
+    "Heavy Trap",
+    3
+   ]
+  ],
+  "Talismans": [
+   [
+    "Thunder Talisman",
+    3
+   ],
+   [
+    "Ashbark Talisman",
+    3
+   ],
+   [
+    "Jade Talisman",
+    3
+   ]
+  ],
+  "Bucklers": [
+   [
+    "Desert Buckler",
+    2
+   ],
+   [
+    "Ancient Buckler",
+    2
+   ],
+   [
+    "Gutspike Buckler",
+    2
    ]
   ],
   "One Hand Maces": [

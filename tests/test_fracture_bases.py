@@ -16,13 +16,13 @@ def _names():
     return [n for _g, ns in gen.FRACTURE_CLASS_GROUPS for n in ns]
 
 
-def test_class_roadmap_unchanged_by_the_swap():
-    # 19 fracture classes, game-ordered. Flasks moved to the Magic & Rare tab;
+def test_current_gear_classes():
+    # 25 fracture classes, game-ordered. Flasks moved to the Magic & Rare tab;
     # Jewels and Charms were dropped entirely (owner, 2026-07-12: "forget them
     # at all, no need") — they are banned below so they cannot creep back in.
     names = _names()
-    assert len(names) == 19 and len(set(names)) == len(names)
-    for banned in ("Talismans", "Bucklers", "Claws", "Daggers", "Flails", "Flasks",
+    assert len(names) == 25 and len(set(names)) == len(names)
+    for banned in ("Claws", "Flails", "Flasks",
                    "Jewels", "Charms"):
         assert banned not in names
 
@@ -36,15 +36,10 @@ def test_every_target_is_well_formed():
         assert t["text"] and t["reason"]
 
 
-def test_gloves_crit_chance_excluded_no_such_mod_in_data():
-    # The spec's own rule: don't match anything not verified from data. Gloves
-    # only roll Critical DAMAGE, never Critical CHANCE, so gloves must not
-    # appear in the crit-chance targets.
-    crit_targets = [t for t in gen.FRACTURE_TARGETS if "crit_chance" in t["id"]]
-    assert crit_targets
-    for t in crit_targets:
-        assert "Gloves" not in t["classes"]
-    assert "crit_chance_gloves" in gen.FRACTURE_EXCLUDED_UNVERIFIED
+def test_glove_crit_chance_is_a_natural_suffix():
+    t = gen._FRACTURE_TARGETS_BY_ID["crit_chance_gloves"]
+    assert t["affix"] == "suffix" and t["value"] == "30-34%"
+    assert t["id"] not in gen.FRACTURE_EXCLUDED_UNVERIFIED
 
 
 def test_quiver_target_is_the_real_t1():
@@ -79,12 +74,12 @@ def test_class_with_no_verified_target_returns_empty():
     assert gen.fracture_targets_for_class("Charms") == []
 
 
-def test_gloves_has_crit_damage_and_melee_but_not_crit_chance():
+def test_gloves_has_crit_chance_and_melee():
     g = gen.fracture_targets_for_class("Gloves")
     ids = [t["id"] for t in g]
-    assert "crit_damage_gloves" in ids
+    assert "crit_chance_gloves" in ids
     assert "melee_skill_level_gloves" in ids
-    assert not any("crit_chance" in i for i in ids)
+    assert "crit_damage_gloves" not in ids
 
 
 def test_sceptre_has_both_t1_and_t2_skill_level():
@@ -104,8 +99,10 @@ def test_sceptre_has_both_t1_and_t2_skill_level():
 def test_wand_staff_use_the_stronger_element_specific_skill_mod():
     wand = [t for t in gen.FRACTURE_TARGETS if t["id"] == "weapon_skill_level_wand"][0]
     staff = [t for t in gen.FRACTURE_TARGETS if t["id"] == "weapon_skill_level_staff"][0]
-    assert wand["value"] == "+5"      # beats the generic +4 all-Spell-Skills roll
-    assert staff["value"] == "+7"     # beats the generic +5-6 all-Spell-Skills roll
+    for target, level in [(wand, 3), (staff, 4)]:
+        rule = gen.fracture_example_rule(target)
+        assert f'[spell_skill_gem_level_+] >= "{level}"' in rule
+        assert f'[fire_spell_skill_gem_level_+] >= "{level + 1}"' in rule
 
 
 def test_focus_minion_excluded_desecrated_pool_only():
@@ -116,8 +113,8 @@ def test_focus_minion_excluded_desecrated_pool_only():
     assert "focus_minion" in gen.FRACTURE_EXCLUDED_UNVERIFIED
 
 
-def test_shields_still_has_no_targets_by_design():
-    assert gen.fracture_targets_for_class("Shields") == []
+def test_shield_targets():
+    assert {t["id"] for t in gen.fracture_targets_for_class("Shields")} == {"shield_life", "shield_block"}
 
 
 def test_body_helmet_boots_have_no_pure_armour_targets():
@@ -181,8 +178,8 @@ def test_verified_stat_ids_only_used_where_actually_confirmed():
     # text to "Critical Damage Bonus" but the engine kept the legacy
     # *_critical_strike_multiplier_+ ids (verified in the game's own mod
     # database, repoe-fork poe2 mods.json, and present in the bot ModsList).
-    crit_line = gen.fracture_example_rule(gen._FRACTURE_TARGETS_BY_ID["crit_damage_gloves"])
-    assert '[base_critical_strike_multiplier_+] >= "30"' in crit_line
+    crit_line = gen.fracture_example_rule(gen._FRACTURE_TARGETS_BY_ID["crit_chance_gloves"])
+    assert '[critical_strike_chance_+%] >= "30"' in crit_line
     staff_line = gen.fracture_example_rule(gen._FRACTURE_TARGETS_BY_ID["staff_crit_spell_dmg_bonus"])
     assert '[base_spell_critical_strike_multiplier_+] >= "53"' in staff_line
     quiver_line = gen.fracture_example_rule(gen._FRACTURE_TARGETS_BY_ID["quiver_crit_dmg_attacks"])
@@ -351,8 +348,8 @@ def test_class_with_only_unverified_targets_emits_nothing_even_when_enabled():
     assert lines == []
 
 
-def test_shields_enabled_emits_nothing_no_targets():
-    assert gen.build_fracture_pickit_rules(_all_off(Shields=True)) == []
+def test_shields_emit_life_rules():
+    assert any("base_maximum_life" in line for line in gen.build_fracture_pickit_rules(_all_off(Shields=True)))
 
 
 def test_amulets_enabled_emits_or_of_four_skill_families():
@@ -398,7 +395,7 @@ def test_fracture_default_is_enabled():
 def test_fracture_has_verified_target():
     assert gen.fracture_has_verified_target("Boots") is True
     assert gen.fracture_has_verified_target("Amulets") is True
-    assert gen.fracture_has_verified_target("Shields") is False
+    assert gen.fracture_has_verified_target("Shields") is True
     assert gen.fracture_has_verified_target("Charms") is False
 
 
@@ -433,8 +430,14 @@ def test_all_emitted_mod_ids_are_valid_bot_stats():
 
 # Fracture class name -> the item_class the game's own item table files it under.
 _FRACTURE_ITEM_CLASS = {
+    "Bucklers": "Buckler",
+    "Talismans": "Talisman",
+    "Daggers": "Dagger",
+    "Traps": "TrapTool",
+    "Two Hand Swords": "Two Hand Sword",
+    "One Hand Swords": "One Hand Sword",
     "Body Armours": "Body Armour", "Helmets": "Helmet", "Gloves": "Gloves",
-    "Boots": "Boots", "Shields": "Shield", "Foci": "Focus", "Quivers": "Quiver",
+    "Boots": "Boots", "Shields": ("TowerShield", "CrestShield", "Targe"), "Foci": "Focus", "Quivers": "Quiver",
     "Bows": "Bow", "Crossbows": "Crossbow", "Quarterstaves": "Warstaff",
     "Spears": "Spear", "One Hand Maces": "One Hand Mace",
     "Two Hand Maces": "Two Hand Mace", "Sceptres": "Sceptre", "Wands": "Wand",
@@ -490,7 +493,7 @@ def test_every_fracture_base_really_drops():
             (p, v) for p, v in entries
             if "Unique" not in p.rsplit("/", 1)[-1]
             and v.get("release_state") == "released"
-            and (want is None or v.get("item_class") == want)
+            and (want is None or v.get("item_class") in (want if isinstance(want, tuple) else (want,)))
         ]
         if not droppable:
             paths = ", ".join(

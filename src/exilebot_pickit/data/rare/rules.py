@@ -22,6 +22,12 @@ to the weights or the roll scores zero (audited 2026-07-12).
 
 # Human labels for the recipe view in the Magic & Rare tab.
 STAT_LABELS = {
+
+    "additional_maximum_all_elemental_resistances_%": "+ Maximum all elemental resistances %",
+    "trap_skill_gem_level_+": "+ Trap skill levels",
+    "base_number_of_traps_allowed": "+ Maximum traps",
+    "placing_traps_cooldown_recovery_+%": "Trap cooldown recovery %",
+    "local_block_chance_+%": "Increased block chance %",
     "base_maximum_life": "maximum Life",
     "minion_skill_gem_level_+": "+ Minion Skill levels",
     "melee_skill_gem_level_+": "+ Melee Skill levels",
@@ -105,7 +111,7 @@ RARE_GEAR = {
     "Body Armour": {
         "bases": ["Warlord Cuirass", "Corsair Coat", "Feathered Raiment"],
         "weights": {
-            "base_maximum_life": 0.47,                   # T1 max 214
+            "base_maximum_life": 0.4,  # T1 max 250
             "base_spirit_from_equipment": 1.64,          # T1 max 61
             "base_fire_damage_resistance_%": 2.22,       # T1 max 45
             "base_cold_damage_resistance_%": 2.22,       # T1 max 45
@@ -134,7 +140,7 @@ RARE_GEAR = {
             "base_cold_damage_resistance_%": 2.22,       # T1 max 45
             "base_lightning_damage_resistance_%": 2.22,  # T1 max 45
             "base_chaos_damage_resistance_%": 3.7,       # T1 max 27 (premium)
-            "local_energy_shield": 1.04,                 # T1 max 96 (ES bases)
+            "local_energy_shield": 1.37,  # T1 max 73
             "local_energy_shield_+%": 1.0,               # T1 max 100 (92-100 @65 on any
                                                          # ES base; 101-110 is body/shield only)
         },
@@ -154,13 +160,13 @@ RARE_GEAR = {
         "weights": {
             "attack_speed_+%": 6.25,                     # T1 max 16
             "melee_skill_gem_level_+": 50.0,             # T1 max +2
-            "base_critical_strike_multiplier_+": 2.94,   # T1 max 34
-            "base_maximum_life": 0.67,                   # T1 max 149
+            "critical_strike_chance_+%": 2.94,  # T1 max 34
+            "base_maximum_life": 0.63,  # T1 max 159
             "base_fire_damage_resistance_%": 2.22,       # T1 max 45
             "base_cold_damage_resistance_%": 2.22,       # T1 max 45
             "base_lightning_damage_resistance_%": 2.22,  # T1 max 45
             "base_chaos_damage_resistance_%": 3.7,       # T1 max 27 (premium)
-            "local_energy_shield": 1.04,                 # T1 max 96 (ES bases)
+            "local_energy_shield": 1.67,  # T1 max 60
             "local_energy_shield_+%": 1.0,               # T1 max 100 (92-100 @65 on any
                                                          # ES base; 101-110 is body/shield only)
             "base_item_found_rarity_+%": 5.56,           # T1 max 18 (audit add)
@@ -178,13 +184,13 @@ RARE_GEAR = {
         "bases": ["Tasalian Greaves", "Drakeskin Boots", "Sekhema Sandals"],
         "weights": {
             "base_movement_velocity_+%": 2.86,           # T1 max 35
-            "base_maximum_life": 0.67,                   # T1 max 149 (boots cap)
+            "base_maximum_life": 0.63,  # T1 max 159
             "base_item_found_rarity_+%": 5.56,           # T1 max 18 (MF market)
             "base_fire_damage_resistance_%": 2.22,       # T1 max 45
             "base_cold_damage_resistance_%": 2.22,       # T1 max 45
             "base_lightning_damage_resistance_%": 2.22,  # T1 max 45
             "base_chaos_damage_resistance_%": 3.7,       # T1 max 27 (premium)
-            "local_energy_shield": 1.04,                 # T1 max 96 (ES bases)
+            "local_energy_shield": 1.67,  # T1 max 60
             "local_energy_shield_+%": 1.0,               # T1 max 100 (92-100 @65 on any
                                                          # ES base; 101-110 is body/shield only)
         },
@@ -239,17 +245,17 @@ RARE_GEAR = {
             "attack_maximum_added_fire_damage": 2.22,       # T1 max 45
             "attack_maximum_added_cold_damage": 2.7,        # T1 max 37
             "attack_maximum_added_lightning_damage": 1.41,  # T1 max 71
-            "fire_damage_+%": 3.33,                         # T1 max 30
-            "cold_damage_+%": 3.33,                         # T1 max 30
-            "lightning_damage_+%": 3.33,                    # T1 max 30
-            "chaos_damage_+%": 3.33,                        # T1 max 30
+            "fire_damage_+%": 2.5,  # T1 max 40
+            "cold_damage_+%": 2.5,  # T1 max 40
+            "lightning_damage_+%": 2.5,  # T1 max 40
+            "chaos_damage_+%": 2.5,  # T1 max 40
             "base_item_found_rarity_+%": 5.26,              # T1 max 19 (MF)
             "base_resist_all_elements_%": 6.25,             # T1 max 16 (ring cap)
             "base_fire_damage_resistance_%": 2.22,          # T1 max 45
             "base_cold_damage_resistance_%": 2.22,          # T1 max 45
             "base_lightning_damage_resistance_%": 2.22,     # T1 max 45
             "base_chaos_damage_resistance_%": 3.7,          # T1 max 27
-            "base_maximum_life": 0.84,                      # T1 max 119 (ring cap)
+            "base_maximum_life": 0.72,  # T1 max 139
         },
         "threshold": "250",
         "item_tier": "4",
@@ -286,15 +292,10 @@ RARE_GEAR = {
     "Focus": {
         "bases": ["Tasalian Focus", "Sacred Focus", "Leyline Focus"],
         "weights": {
-            "spell_skill_gem_level_+": 50.0,             # T1 max +2
-            "spell_damage_+%": 1.12,                     # T1 max 89
-            "fire_damage_+%": 1.12,                      # T1 max 89 (focus tier)
-            "cold_damage_+%": 1.12,                      # T1 max 89 (focus tier)
-            "lightning_damage_+%": 1.12,                 # T1 max 89 (focus tier)
-            "chaos_damage_+%": 1.12,                     # T1 max 89 (focus tier)
+            "spell_skill_gem_level_+": 100.0,  # T1 max 1
             "spell_critical_strike_chance_+%": 1.69,     # T1 max 59
             "base_spell_critical_strike_multiplier_+": 2.94,  # T1 max 34
-            "base_cast_speed_+%": 3.13,                  # T1 max 32
+            "base_cast_speed_+%": 3.7,  # T1 max 27
         },
         "threshold": "250",
         "item_tier": "4",
@@ -314,14 +315,14 @@ RARE_GEAR = {
             "chance_to_fire_1_additional_projectile_%_with_rollover_with_bow_attacks": 1.67,  # T1 max 60
             "projectile_skill_gem_level_+": 100.0,       # T1 max +1 (the cap)
             "attack_speed_+%": 6.25,                     # T1 max 16
-            "damage_+%_with_bow_skills": 1.69,           # T1 max 59 (game id)
+            "damage_+%_with_bow_skills": 2.22,  # T1 max 45
             "attack_critical_strike_chance_+%": 2.63,    # T1 max 38
             "attack_critical_strike_multiplier_+": 2.56, # T1 max 39
-            "base_projectile_speed_+%": 2.17,            # T1 max 46
+            "base_projectile_speed_+%": 2.5,  # T1 max 40
             "attack_maximum_added_physical_damage": 3.13,   # T1 max 32
-            "attack_maximum_added_fire_damage": 2.22,       # T1 max 45
-            "attack_maximum_added_cold_damage": 2.7,        # T1 max 37
-            "attack_maximum_added_lightning_damage": 1.41,  # T1 max 71
+            "attack_maximum_added_fire_damage": 2.78,  # T1 max 36
+            "attack_maximum_added_cold_damage": 3.23,  # T1 max 31
+            "attack_maximum_added_lightning_damage": 1.69,  # T1 max 59
         },
         "threshold": "250",
         "item_tier": "4",
@@ -344,9 +345,8 @@ RARE_GEAR = {
             "projectile_skill_gem_level_+": 25.0,        # T1 max +4
             "local_physical_damage_+%": 0.56,            # T1 max 179
             "elemental_damage_with_attack_skills_+%": 1.0,  # T1 max 100 (bow cap)
-            "local_attack_speed_+%": 3.57,               # T1 max 28
-            "local_critical_strike_chance_+%": 20.0,     # T1 max +5% (owner call
-                                                         # 2026-07-12: bot reads it
+            "local_attack_speed_+%": 5.26,  # T1 max 19
+            "local_critical_strike_chance_+%": 1.52,  # T1 max 66
                                                          # as 4.41-5, % scale)
             "local_critical_strike_multiplier_+": 4.0,   # T1 max +25
             "local_maximum_added_physical_damage": 1.52, # T1 max 66
@@ -370,15 +370,14 @@ RARE_GEAR = {
             "projectile_skill_gem_level_+": 20.0,        # T1 max +5
             "local_physical_damage_+%": 0.56,            # T1 max 179
             "elemental_damage_with_attack_skills_+%": 0.72,  # T1 max 139 (2H cap)
-            "local_attack_speed_+%": 3.57,               # T1 max 28
-            "local_critical_strike_chance_+%": 20.0,     # T1 max +5% (owner call
-                                                         # 2026-07-12: bot reads it
+            "local_attack_speed_+%": 5.26,  # T1 max 19
+            "local_critical_strike_chance_+%": 1.52,  # T1 max 66
                                                          # as 4.41-5, % scale)
             "local_critical_strike_multiplier_+": 4.0,   # T1 max +25
-            "local_maximum_added_physical_damage": 1.06, # T1 max 94 (2H)
-            "local_maximum_added_fire_damage": 0.42,     # T1 max 236 (2H)
-            "local_maximum_added_cold_damage": 0.53,     # T1 max 189 (2H)
-            "local_maximum_added_lightning_damage": 0.28,  # T1 max 358 (2H)
+            "local_maximum_added_physical_damage": 1.16,  # T1 max 86
+            "local_maximum_added_fire_damage": 0.46,  # T1 max 216
+            "local_maximum_added_cold_damage": 0.58,  # T1 max 173
+            "local_maximum_added_lightning_damage": 0.3,  # T1 max 328
         },
         "threshold": "250",
         "item_tier": "4",
@@ -394,14 +393,13 @@ RARE_GEAR = {
             "local_physical_damage_+%": 0.56,            # T1 max 179
             "elemental_damage_with_attack_skills_+%": 0.72,  # T1 max 139 (2H cap)
             "local_attack_speed_+%": 3.57,               # T1 max 28
-            "local_critical_strike_chance_+%": 20.0,     # T1 max +5% (owner call
-                                                         # 2026-07-12: bot reads it
+            "local_critical_strike_chance_+%": 1.52,  # T1 max 66
                                                          # as 4.41-5, % scale)
             "local_critical_strike_multiplier_+": 4.0,   # T1 max +25
-            "local_maximum_added_physical_damage": 1.06, # T1 max 94 (2H)
-            "local_maximum_added_fire_damage": 0.42,     # T1 max 236 (2H)
-            "local_maximum_added_cold_damage": 0.53,     # T1 max 189 (2H)
-            "local_maximum_added_lightning_damage": 0.28,  # T1 max 358 (2H)
+            "local_maximum_added_physical_damage": 1.16,  # T1 max 86
+            "local_maximum_added_fire_damage": 0.46,  # T1 max 216
+            "local_maximum_added_cold_damage": 0.58,  # T1 max 173
+            "local_maximum_added_lightning_damage": 0.3,  # T1 max 328
         },
         "threshold": "250",
         "item_tier": "4",
@@ -417,8 +415,7 @@ RARE_GEAR = {
             "local_physical_damage_+%": 0.56,            # T1 max 179
             "elemental_damage_with_attack_skills_+%": 1.0,  # T1 max 100 (1H cap)
             "local_attack_speed_+%": 3.57,               # T1 max 28
-            "local_critical_strike_chance_+%": 20.0,     # T1 max +5% (owner call
-                                                         # 2026-07-12: bot reads it
+            "local_critical_strike_chance_+%": 1.52,  # T1 max 66
                                                          # as 4.41-5, % scale)
             "local_critical_strike_multiplier_+": 4.0,   # T1 max +25
             "local_maximum_added_physical_damage": 1.52, # T1 max 66 (1H)
@@ -440,14 +437,13 @@ RARE_GEAR = {
             "local_physical_damage_+%": 0.56,            # T1 max 179
             "elemental_damage_with_attack_skills_+%": 0.72,  # T1 max 139 (2H cap)
             "local_attack_speed_+%": 3.57,               # T1 max 28
-            "local_critical_strike_chance_+%": 20.0,     # T1 max +5% (owner call
-                                                         # 2026-07-12: bot reads it
+            "local_critical_strike_chance_+%": 1.52,  # T1 max 66
                                                          # as 4.41-5, % scale)
             "local_critical_strike_multiplier_+": 4.0,   # T1 max +25
-            "local_maximum_added_physical_damage": 1.06, # T1 max 94 (2H)
-            "local_maximum_added_fire_damage": 0.42,     # T1 max 236 (2H)
-            "local_maximum_added_cold_damage": 0.53,     # T1 max 189 (2H)
-            "local_maximum_added_lightning_damage": 0.28,  # T1 max 358 (2H)
+            "local_maximum_added_physical_damage": 1.16,  # T1 max 86
+            "local_maximum_added_fire_damage": 0.46,  # T1 max 216
+            "local_maximum_added_cold_damage": 0.58,  # T1 max 173
+            "local_maximum_added_lightning_damage": 0.3,  # T1 max 328
         },
         "threshold": "250",
         "item_tier": "4",
@@ -483,21 +479,16 @@ RARE_GEAR = {
     "Wand": {
         "bases": ["Dueling Wand", "Acrid Wand", "Galvanic Wand"],
         "weights": {
-            "spell_skill_gem_level_+": 25.0,             # T1 max +4 (ALL spells)
-            "fire_spell_skill_gem_level_+": 20.0,        # T1 max +5
-            "cold_spell_skill_gem_level_+": 20.0,        # T1 max +5
-            "lightning_spell_skill_gem_level_+": 20.0,   # T1 max +5
-            "chaos_spell_skill_gem_level_+": 20.0,       # T1 max +5
-            "physical_spell_skill_gem_level_+": 20.0,    # T1 max +5
-            "spell_damage_+%": 0.84,                     # T1 max 119
-            "fire_damage_+%": 0.84,                      # T1 max 119 (wand tier)
-            "cold_damage_+%": 0.84,                      # T1 max 119 (wand tier)
-            "lightning_damage_+%": 0.84,                 # T1 max 119 (wand tier)
-            "chaos_damage_+%": 0.84,                     # T1 max 119 (wand tier)
+            "spell_skill_gem_level_+": 33.33,  # T1 max 3
+            "fire_spell_skill_gem_level_+": 25.0,  # T1 max 4
+            "cold_spell_skill_gem_level_+": 25.0,  # T1 max 4
+            "lightning_spell_skill_gem_level_+": 25.0,  # T1 max 4
+            "chaos_spell_skill_gem_level_+": 25.0,  # T1 max 4
+            "physical_spell_skill_gem_level_+": 25.0,  # T1 max 4
             "non_skill_base_all_damage_%_to_gain_as_fire": 3.33,       # T1 max 30
             "non_skill_base_all_damage_%_to_gain_as_cold": 3.33,       # T1 max 30
             "non_skill_base_all_damage_%_to_gain_as_lightning": 3.33,  # T1 max 30
-            "base_cast_speed_+%": 2.86,                  # T1 max 35 (wand tier)
+            "base_cast_speed_+%": 3.33,  # T1 max 30
             "spell_critical_strike_chance_+%": 1.37,     # T1 max 73 (wand tier)
             "base_spell_critical_strike_multiplier_+": 2.56,  # T1 max 39
         },
@@ -520,21 +511,16 @@ RARE_GEAR = {
         # (Wand runs 65/33/25), so a lone staff would be the odd one out.
         "bases": ["Ravenous Staff", "Sanctified Staff", "Paralysing Staff"],
         "weights": {
-            "spell_skill_gem_level_+": 16.67,            # T1 max +6 (ALL spells)
-            "fire_spell_skill_gem_level_+": 14.29,       # T1 max +7
-            "cold_spell_skill_gem_level_+": 14.29,       # T1 max +7
-            "lightning_spell_skill_gem_level_+": 14.29,  # T1 max +7
-            "chaos_spell_skill_gem_level_+": 14.29,      # T1 max +7
-            "physical_spell_skill_gem_level_+": 14.29,   # T1 max +7
-            "spell_damage_+%": 0.42,                     # T1 max 238
-            "fire_damage_+%": 0.42,                      # T1 max 238 (staff tier)
-            "cold_damage_+%": 0.42,                      # T1 max 238 (staff tier)
-            "lightning_damage_+%": 0.42,                 # T1 max 238 (staff tier)
-            "chaos_damage_+%": 0.42,                     # T1 max 238 (staff tier)
+            "spell_skill_gem_level_+": 25.0,  # T1 max 4
+            "fire_spell_skill_gem_level_+": 20.0,  # T1 max 5
+            "cold_spell_skill_gem_level_+": 20.0,  # T1 max 5
+            "lightning_spell_skill_gem_level_+": 20.0,  # T1 max 5
+            "chaos_spell_skill_gem_level_+": 20.0,  # T1 max 5
+            "physical_spell_skill_gem_level_+": 20.0,  # T1 max 5
             "non_skill_base_all_damage_%_to_gain_as_fire": 1.67,       # T1 max 60
             "non_skill_base_all_damage_%_to_gain_as_cold": 1.67,       # T1 max 60
             "non_skill_base_all_damage_%_to_gain_as_lightning": 1.67,  # T1 max 60
-            "base_cast_speed_+%": 1.92,                  # T1 max 52 (staff tier)
+            "base_cast_speed_+%": 2.08,  # T1 max 48
             "spell_critical_strike_chance_+%": 0.92,     # T1 max 109 (staff tier)
             "base_spell_critical_strike_multiplier_+": 1.69,  # T1 max 59 (staff tier)
         },
@@ -586,6 +572,48 @@ RARE_GEAR = {
         "item_tier": None,
     },
 }
+
+
+# Share the Exceptional shortlist. Each maximum roll contributes about 100 points.
+from exilebot_pickit.data.base_types import _BASE_TYPES_BY_CATEGORY
+
+
+def _endgame_slot(slot, maxima):
+    return {
+        "bases": [name for name, _ in _BASE_TYPES_BY_CATEGORY[slot + "s"]],
+        "weights": {stat: round(100 / cap, 2) for stat, cap in maxima.items()},
+        "threshold": "250",
+        "item_tier": "4",
+    }
+
+
+for _slot in ("One Hand Sword", "Two Hand Sword", "Dagger", "Trap", "Talisman"):
+    _small = _slot in ("One Hand Sword", "Dagger")
+    _caps = {
+        "local_physical_damage_+%": 179,
+        "elemental_damage_with_attack_skills_+%": 100 if _small else 139,
+        "local_attack_speed_+%": 19 if _slot == "Trap" else 28,
+        "local_critical_strike_chance_+%": 66,
+        "local_critical_strike_multiplier_+": 25,
+        "local_maximum_added_physical_damage": 66 if _small else 86,
+        "local_maximum_added_fire_damage": 154 if _small else 216,
+        "local_maximum_added_cold_damage": 123 if _small else 173,
+        "local_maximum_added_lightning_damage": 234 if _small else 328,
+    }
+    if _slot == "Trap":
+        _caps.update({"trap_skill_gem_level_+": 5, "base_number_of_traps_allowed": 2,
+                      "placing_traps_cooldown_recovery_+%": 38})
+    else:
+        _caps["melee_skill_gem_level_+"] = 4 if _small else 5
+    RARE_GEAR[_slot] = _endgame_slot(_slot, _caps)
+
+for _slot in ("Shield", "Buckler"):
+    RARE_GEAR[_slot] = _endgame_slot(_slot, {
+        "base_maximum_life": 199, "local_block_chance_+%": 30,
+        "base_fire_damage_resistance_%": 45, "base_cold_damage_resistance_%": 45,
+        "base_lightning_damage_resistance_%": 45, "base_chaos_damage_resistance_%": 27,
+        "additional_maximum_all_elemental_resistances_%": 2,
+    })
 
 
 # Strictness dial — scales every slot's WeightedSum cutoff by one multiplier.

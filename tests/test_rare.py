@@ -18,6 +18,13 @@ _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # so a few legitimately differ: Quarterstaff items are class "Warstaff", and the
 # Mace slot deliberately covers both mace classes (owner call 2026-07-12).
 _SLOT_ITEM_CLASSES = {
+    "Buckler": {"Buckler"},
+    "Talisman": {"Talisman"},
+    "Dagger": {"Dagger"},
+    "Trap": {"TrapTool"},
+    "Two Hand Sword": {"Two Hand Sword"},
+    "One Hand Sword": {"One Hand Sword"},
+    "Shield": {"TowerShield", "CrestShield", "Targe"},
     "Body Armour": {"Body Armour"},
     "Helmet": {"Helmet"},
     "Gloves": {"Gloves"},
@@ -183,3 +190,15 @@ def test_rare_gear_rules_are_valid_and_use_real_stat_ids():
         spec = rare_rules.RARE_GEAR[slot]
         for sid in list(spec["weights"]) + list(spec.get("gates", {})):
             assert sid in BOT_STAT_IDS, f"{slot} uses unknown stat id {sid}"
+
+
+def test_new_bases_reach_all_four_poe2_sections():
+    craft = "\n".join(gen.build_craft_base_rules())
+    exceptional = "\n".join(gen.build_base_rules())
+    for slot in ("One Hand Sword", "Two Hand Sword", "Dagger", "Trap", "Talisman", "Buckler"):
+        rare = "\n".join(rare_rules.rare_gear_example_lines(slot))
+        fracture = "\n".join(gen.build_fracture_pickit_rules({slot + "s": {"enabled": True}}))
+        for base in rare_rules.RARE_GEAR[slot]["bases"]:
+            for section in (craft, exceptional, rare, fracture):
+                assert f'[Type] == "{base}"' in section
+        assert '[Rarity] == "Magic"' in fracture and '[Rarity] == "Rare"' in fracture

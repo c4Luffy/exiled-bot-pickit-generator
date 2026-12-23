@@ -165,11 +165,11 @@ def test_craft_bases_are_normal_ilvl_rules():
     assert '[ItemLevel] >= "82"' in out
 
 
-def test_craft_bases_exclude_sword_axe_mace():
+def test_craft_bases_cover_released_weapons():
     out = "\n".join(gen.build_craft_base_rules())
-    assert "Hand Sword" not in out
+    assert "Molten Shortsword" in out and "Greatsword" in out
     assert "Hand Axe" not in out
-    assert "Hand Mace" not in out
+    assert "Fortified Hammer" in out and "Heavy Trap" in out
 
 
 def test_craft_base_names_are_all_valid():

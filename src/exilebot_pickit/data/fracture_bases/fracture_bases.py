@@ -12,8 +12,9 @@ import re
 
 FRACTURE_CLASS_GROUPS: list = [
     ("Armour",    ["Body Armours", "Helmets", "Gloves", "Boots"]),
-    ("Off-hand",  ["Shields", "Foci", "Quivers"]),
+    ("Off-hand",  ["Bucklers", "Shields", "Foci", "Quivers"]),
     ("Weapons",   ["Bows", "Crossbows", "Quarterstaves", "Spears",
+                   "One Hand Swords","Two Hand Swords","Daggers","Traps","Talismans",
                    "One Hand Maces", "Two Hand Maces", "Sceptres", "Wands", "Staves"]),
     ("Jewellery", ["Amulets", "Rings", "Belts"]),
     # Jewels and Charms are deliberately absent (owner, 2026-07-12: "forget them
@@ -35,6 +36,10 @@ FRACTURE_TIERS = {"S+": 100, "S": 80, "A+": 60, "A": 40}
 # Each target: tier, item classes it applies to, the exact mod text (as it
 # rolls), affix slot, required tier label, min value, and why it matters.
 FRACTURE_TARGETS: list = [
+    {'id': 'shield_block', 'tier': 'S', 'classes': ['Shields', 'Bucklers'], 'affix': 'prefix', 'mod_tier': 'T1', 'value': '25-30%', 'text': '25-30% Increased block chance', 'reason': 'Top tier increased block chance.'},
+    {'id': 'shield_life', 'tier': 'S', 'classes': ['Shields', 'Bucklers'], 'affix': 'prefix', 'mod_tier': 'T1', 'value': '180-199', 'text': '180-199 Maximum life', 'reason': 'Top tier maximum life.'},
+    {'id': 'trap_limit', 'tier': 'S', 'classes': ['Traps'], 'affix': 'suffix', 'mod_tier': 'T1', 'value': '+2', 'text': '+2 Maximum traps', 'reason': 'Top tier maximum traps.'},
+    {'id': 'trap_levels', 'tier': 'S', 'classes': ['Traps'], 'affix': 'suffix', 'mod_tier': 'T1', 'value': '+5', 'text': '+5 Trap skill levels', 'reason': 'Top tier trap skill levels.'},
     {"id": "amulet_skill_level", "tier": "S+", "classes": ["Amulets"],
      "affix": "suffix", "mod_tier": "T1", "value": "+3",
      "text": "+3 to Level of all Spell/Minion/Melee/Projectile Skills",
@@ -56,30 +61,20 @@ FRACTURE_TARGETS: list = [
      "affix": "suffix", "mod_tier": "T1", "value": "+5",
      "text": "+5 to Level of all Melee Skills",
      "reason": "S+ target: top-tier quarterstaff (Warstaff) skill-level mod verified from live data."},
-    {"id": "weapon_skill_level_2hmace", "tier": "S+", "classes": ["Two Hand Maces"],
+    {"id": "weapon_skill_level_2hmace", "tier": "S+", "classes": ["Two Hand Swords","Talismans","Two Hand Maces"],
      "affix": "suffix", "mod_tier": "T1", "value": "+5",
      "text": "+5 to Level of all Melee Skills",
-     "reason": "S+ target: top-tier 2H mace skill-level mod verified from live data."},
+     "reason": "S+ target: top-tier 2H melee skill-level mod verified from live data."},
     {"id": "weapon_skill_level_spear", "tier": "S+", "classes": ["Spears"],
      "affix": "suffix", "mod_tier": "T1", "value": "+4",
      "text": "+4 to Level of all Melee Skills",
      "reason": "S+ target: top-tier spear skill-level mod verified from live data."},
-    {"id": "weapon_skill_level_1hmace", "tier": "S+", "classes": ["One Hand Maces"],
+    {"id": "weapon_skill_level_1hmace", "tier": "S+", "classes": ["One Hand Swords","Daggers","One Hand Maces"],
      "affix": "suffix", "mod_tier": "T1", "value": "+4",
      "text": "+4 to Level of all Melee Skills",
-     "reason": "S+ target: top-tier 1H mace skill-level mod verified from live data."},
-    {"id": "weapon_skill_level_wand", "tier": "S+", "classes": ["Wands"],
-     "affix": "suffix", "mod_tier": "T1", "value": "+5",
-     "text": "+5 to Level of all Fire/Cold/Lightning/Chaos/Physical Spell Skills "
-             "(element-specific rolls higher than the generic +4 all-Spell-Skills mod)",
-     "reason": "S+ target: top-tier wand skill-level mod verified from live data — the "
-               "element-specific suffix (+5, ilvl81) beats the generic Spell Skills suffix (+4, ilvl78)."},
-    {"id": "weapon_skill_level_staff", "tier": "S+", "classes": ["Staves"],
-     "affix": "suffix", "mod_tier": "T1", "value": "+7",
-     "text": "+7 to Level of all Fire/Cold/Lightning/Chaos/Physical Spell Skills "
-             "(element-specific rolls higher than the generic +5-6 all-Spell-Skills mod)",
-     "reason": "S+ target: top-tier staff skill-level mod verified from live data — the "
-               "element-specific suffix (+7, ilvl81) beats the generic Spell Skills suffix (+5-6, ilvl78)."},
+     "reason": "S+ target: top-tier 1H melee skill-level mod verified from live data."},
+    {"id": "weapon_skill_level_wand", "tier": "S+", "classes": ["Wands"], "affix": "suffix", "mod_tier": "T1", "value": "+3", "text": "+3 all spells or +4 for one damage type", "reason": "Current T1 roll for this equipment."},
+    {"id": "weapon_skill_level_staff", "tier": "S+", "classes": ["Staves"], "affix": "suffix", "mod_tier": "T1", "value": "+4", "text": "+4 all spells or +5 for one damage type", "reason": "Current T1 roll for this equipment."},
     {"id": "weapon_skill_level_sceptre", "tier": "S+", "classes": ["Sceptres"],
      "affix": "suffix", "mod_tier": "T1", "value": "+4",
      "text": "+4 to Level of all Minion Skills",
@@ -138,24 +133,14 @@ FRACTURE_TARGETS: list = [
      "text": "16-19% increased Rarity of Items Found",
      "reason": "S target: Magic helmet rarity prefix (T1, confirmed prefix from live data; this mod caps at ilvl 47)."},
     {"id": "inc_phys_weapon", "tier": "A+", "classes": [
+        "One Hand Swords","Two Hand Swords","Daggers","Traps","Talismans",
         "Bows", "Crossbows", "Quarterstaves", "Spears", "One Hand Maces", "Two Hand Maces"],
      "affix": "prefix", "mod_tier": "T1", "value": "170-179%",
      "text": "170-179% increased Physical Damage",
      "reason": "A+ target: T1 increased physical damage weapon."},
-    {"id": "added_phys_weapon", "tier": "A+", "classes": [
-        "Bows", "Quarterstaves", "Spears", "One Hand Maces"],
-     "affix": "prefix", "mod_tier": "T1", "value": "26-39 to 44-66",
-     "text": "Adds 26-39 to 44-66 Physical Damage",
-     "reason": "A+ target: T1 added physical damage weapon."},
-    {"id": "added_phys_weapon_2h", "tier": "A+", "classes": ["Crossbows", "Two Hand Maces"],
-     "affix": "prefix", "mod_tier": "T1", "value": "37-55 to 63-94",
-     "text": "Adds 37-55 to 63-94 Physical Damage",
-     "reason": "A+ target: T1 added physical damage weapon (2H tier is a separate, higher roll)."},
-    {"id": "crit_chance_weapon", "tier": "A", "classes": [
-        "Bows", "Crossbows", "Quarterstaves", "Spears", "One Hand Maces", "Two Hand Maces"],
-     "affix": "suffix", "mod_tier": "T1", "value": "+4.4-5%",
-     "text": "+4.41-5% to Critical Hit Chance",
-     "reason": "A target: T1 critical chance on a valid weapon class."},
+    {"id": "added_phys_weapon", "tier": "A+", "classes": ["Bows", "Spears", "One Hand Maces", "One Hand Swords", "Daggers"], "affix": "prefix", "mod_tier": "T1", "value": "26-39 to 44-66", "text": "Adds 26-39 to 44-66 physical damage", "reason": "Current T1 roll for this equipment."},
+    {"id": "added_phys_weapon_2h", "tier": "A+", "classes": ["Crossbows", "Quarterstaves", "Two Hand Maces", "Two Hand Swords", "Traps", "Talismans"], "affix": "prefix", "mod_tier": "T1", "value": "34-51 to 58-86", "text": "Adds 34-51 to 58-86 physical damage", "reason": "Current T1 roll for this equipment."},
+    {"id": "crit_chance_weapon", "tier": "A", "classes": ["Bows", "Spears", "One Hand Maces", "One Hand Swords", "Daggers", "Crossbows", "Quarterstaves", "Two Hand Maces", "Two Hand Swords", "Traps", "Talismans"], "affix": "suffix", "mod_tier": "T1", "value": "57-66%", "text": "57-66% increased critical hit chance", "reason": "Current T1 roll for this equipment.", "threshold": "57"},
     {"id": "crit_chance_amulet", "tier": "A", "classes": ["Amulets"],
      "affix": "suffix", "mod_tier": "T1", "value": "35-38%",
      "text": "35-38% increased Critical Hit Chance",
@@ -164,15 +149,8 @@ FRACTURE_TARGETS: list = [
      "affix": "suffix", "mod_tier": "T1", "value": "+1",
      "text": "+1 to Level of all Projectile Skills",
      "reason": "A target: the ONLY projectile-skill mod that exists on Quiver in live data is +1 — it is simultaneously the minimum and the max, so it is T1 by definition."},
-    {"id": "focus_spell", "tier": "A", "classes": ["Foci"],
-     "affix": "suffix", "mod_tier": "T1", "value": "+2",
-     "text": "+2 to Level of all Spell Skills",
-     "reason": "A target: max +2 spell skill focus."},
-    {"id": "crit_damage_gloves", "tier": "A", "classes": ["Gloves"],
-     "affix": "suffix", "mod_tier": "T1", "value": "30-34%",
-     "text": "30-34% increased Critical Damage Bonus",
-     "reason": "A target: T1 critical damage on gloves (added by owner request — "
-               "gloves have no Critical Hit Chance affix, only Critical Damage)."},
+    {"id": "focus_spell", "tier": "A", "classes": ["Foci"], "affix": "suffix", "mod_tier": "T1", "value": "+1", "text": "+1 to all spell skills", "reason": "Current T1 roll for this equipment."},
+    {"id": "crit_chance_gloves", "tier": "A", "classes": ["Gloves"], "affix": "suffix", "mod_tier": "T1", "value": "30-34%", "text": "30-34% increased critical hit chance", "reason": "Current T1 roll for this equipment."},
     {"id": "melee_skill_level_gloves", "tier": "A", "classes": ["Gloves"],
      "affix": "suffix", "mod_tier": "T1", "value": "+2",
      "text": "+2 to Level of all Melee Skills",
@@ -203,12 +181,7 @@ FRACTURE_TARGETS: list = [
      "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 42-46% / T2 34-41%",
      "text": "34-46% increased Projectile Speed",
      "reason": "A target: projectile speed quiver prefix — T1 or T2 both count."},
-    {"id": "quiver_added_lightning", "tier": "A", "classes": ["Quivers"],
-     "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 1-4/60-71 / T2 1-3/48-59",
-     "threshold": "48",   # gate on the MAX roll (min rolls start at 1 on every tier)
-     "text": "Adds # to # Lightning damage to Attacks",
-     "reason": "A target: added lightning damage quiver prefix — T1 or T2 both count "
-               "(gated on the maximum roll: T2 max is 48-59, verified live CoE)."},
+    {"id": "quiver_added_lightning", "tier": "A", "classes": ["Quivers"], "affix": "prefix", "mod_tier": "T1/T2", "value": "48-59", "threshold": "48", "text": "Added lightning damage to attacks (maximum roll)", "reason": "Current T1/T2 roll for this equipment."},
     {"id": "crossbow_load_bolt", "tier": "S", "classes": ["Crossbows"],
      "affix": "suffix", "mod_tier": "T1", "value": "2",
      "text": "Loads 2 additional bolts",
@@ -219,19 +192,13 @@ FRACTURE_TARGETS: list = [
      "text": "87-139% increased Elemental Damage with Attacks (value varies by weapon speed class)",
      "reason": "A+ target: T1 elemental damage with attacks — a strong prefix on martial weapons."},
     {"id": "added_lightning_weapon", "tier": "A+", "classes": [
-        "Spears", "One Hand Maces"],
+        "Spears", "One Hand Maces", "One Hand Swords", "Daggers"],
      "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 max 202-234 / T2 max 157-196",
      "threshold": "157",  # gate on the MAX roll (min rolls start at 1 on every tier)
      "text": "Adds # to # Lightning Damage",
      "reason": "A+ target: added lightning on a 1H-class weapon — T1 or T2 both count "
                "(T2 max roll 157-196 at ilvl75, verified live CoE)."},
-    {"id": "added_lightning_weapon_2h", "tier": "A+", "classes": [
-        "Crossbows", "Quarterstaves", "Two Hand Maces"],
-     "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 max 310-358 / T2 max 239-300",
-     "threshold": "239",  # 2H-class rolls a separate, higher table
-     "text": "Adds # to # Lightning Damage",
-     "reason": "A+ target: added lightning on a 2H-class weapon — T1 or T2 both count "
-               "(T2 max roll 239-300 at ilvl75, verified live CoE)."},
+    {"id": "added_lightning_weapon_2h", "tier": "A+", "classes": ["Crossbows", "Quarterstaves", "Two Hand Maces", "Two Hand Swords", "Traps", "Talismans"], "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 max 283-328 / T2 max 219-275", "threshold": "219", "text": "Added lightning damage", "reason": "Current T1/T2 roll for this equipment."},
     {"id": "sceptre_spirit", "tier": "S+", "classes": ["Sceptres"],
      "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 61-65% / T2 56-60%",
      "text": "56-65% increased Spirit",
@@ -248,18 +215,10 @@ FRACTURE_TARGETS: list = [
      "affix": "suffix", "mod_tier": "T1", "value": "60-73%",
      "text": "60-73% increased Critical Hit Chance for Spells",
      "reason": "S target: T1 crit-chance-for-spells on wand."},
-    {"id": "wand_spell_dmg", "tier": "S", "classes": ["Wands"],
-     "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 105-119% / T2 90-104%",
-     "text": "90-119% increased Spell Damage",
-     "reason": "S target: spell damage wand prefix — T1 or T2 both count."},
     {"id": "staff_crit_spells", "tier": "S", "classes": ["Staves"],
      "affix": "suffix", "mod_tier": "T1", "value": "90-109%",
      "text": "90-109% increased Critical Hit Chance for Spells",
      "reason": "S target: T1 crit-chance-for-spells on staff."},
-    {"id": "staff_spell_dmg", "tier": "S", "classes": ["Staves"],
-     "affix": "prefix", "mod_tier": "T1/T2", "value": "T1 209-238% / T2 189-208%",
-     "text": "189-238% increased Spell Damage",
-     "reason": "S target: spell damage staff prefix — T1 or T2 both count."},
     {"id": "staff_crit_spell_dmg_bonus", "tier": "S", "classes": ["Staves"],
      "affix": "suffix", "mod_tier": "T1", "value": "53-59%",
      "text": "53-59% increased Critical Spell Damage Bonus",
@@ -311,10 +270,6 @@ FRACTURE_TARGETS: list = [
 # Targets the spec's own verification step rejected — kept here (not shown in
 # the UI) so a future data refresh can re-check without re-deriving the answer.
 FRACTURE_EXCLUDED_UNVERIFIED = {
-    "crit_chance_gloves": "No Critical Hit Chance affix exists on Gloves (verified "
-                           "against live CoE data across all 6 attribute variants) — "
-                           "only Critical Damage Bonus (excluded by spec) and a fixed "
-                           "socket-rune effect, not a rollable mod, are present.",
     "focus_minion": "No natural (Base-pool) +Minion Skills mod exists on Focus. "
                      "The only Minion Skills mod found on Focus comes from the "
                      "Desecrated pool (a boss/Well of Souls mechanic, not a "
@@ -357,6 +312,10 @@ _FRACTURE_TARGETS_BY_ID = {t["id"]: t for t in FRACTURE_TARGETS}
 # instead of inventing one — never fabricate an expression that hasn't been
 # checked against the bot's real mod list.
 _FRACTURE_VERIFIED_STAT_IDS = {
+    "shield_block": "local_block_chance_+%",
+    "shield_life": "base_maximum_life",
+    "trap_limit": "base_number_of_traps_allowed",
+    "trap_levels": "trap_skill_gem_level_+",
     "amulet_skill_level": None,  # multiple families — see _AMULET_SKILL_IDS below
     # NOTE (owner rule, 2026-07-08): reference pickit files are READ-ONLY
     # learning material — stat ids may only be verified against the bot's own
@@ -433,14 +392,12 @@ _FRACTURE_VERIFIED_STAT_IDS = {
     "quiver_proj_speed": "base_projectile_speed_+%",
     # The rollable game stat is damage_+%_with_bow_skills (audit 2026-07-12).
     "quiver_bow_dmg": "damage_+%_with_bow_skills",
-    "quiver_added_lightning": "local_maximum_added_lightning_damage",
+    "quiver_added_lightning": "attack_maximum_added_lightning_damage",
     "quiver_crit_chance_attacks": "attack_critical_strike_chance_+%",
     "amulet_spirit": "base_spirit_from_equipment",
     "sceptre_minion_life": "minion_maximum_life_+%",
     "wand_crit_spells": "spell_critical_strike_chance_+%",
-    "wand_spell_dmg": "spell_damage_+%",
     "staff_crit_spells": "spell_critical_strike_chance_+%",
-    "staff_spell_dmg": "spell_damage_+%",
     "belt_life": "base_maximum_life",
     "belt_mana": "base_maximum_mana",
     # Crit-damage family, resolved 2026-07-11: PoE2 renamed the DISPLAY text
@@ -453,7 +410,7 @@ _FRACTURE_VERIFIED_STAT_IDS = {
     # targets' value strings exactly), then re-checked present in the bot's
     # ModsList. The *_critical_hit_damage_bonus ids that ALSO sit in the
     # ModsList are not the rollable item mods — never switch to them.
-    "crit_damage_gloves": "base_critical_strike_multiplier_+",
+    "crit_chance_gloves": "critical_strike_chance_+%",
     "quiver_crit_dmg_attacks": "attack_critical_strike_multiplier_+",
     "staff_crit_spell_dmg_bonus": "base_spell_critical_strike_multiplier_+",
 }
@@ -466,6 +423,13 @@ _AMULET_SKILL_IDS = ("spell_skill_gem_level_+", "minion_skill_gem_level_+",
 # element. Rolls verified 2026-07-11 against the game's own mod database
 # (repoe-fork poe2 mods.json); every stat id re-checked in the bot ModsList.
 _FRACTURE_OR_GROUP_IDS = {
+    **{
+        "weapon_skill_level_" + weapon: (("spell_skill_gem_level_+", str(level)),) + tuple(
+            (element + "_spell_skill_gem_level_+", str(level + 1))
+            for element in ("fire", "cold", "lightning", "chaos", "physical")
+        )
+        for weapon, level in (("wand", 3), ("staff", 4))
+    },
     # Owner rule "T1 or T2 both count" -> threshold is the T2 minimum roll.
     # Added damage gates on the MAX-roll stat (min rolls are tiny) — same
     # approach as the added-lightning weapon targets. T2 = AddedX8 (ilvl 65):
@@ -537,6 +501,12 @@ _FRACTURE_CLASS_SEL: dict = {
     "Helmets": '[Category] == "Helmet"',
     "Gloves": '[Category] == "Gloves"',
     "Boots": '[Category] == "Boots"',
+    "One Hand Swords": '[WeaponCategory] == "OneHandSword"',
+    "Two Hand Swords": '[WeaponCategory] == "TwoHandSword"',
+    "Daggers": '[WeaponCategory] == "Dagger"',
+    "Traps": '[WeaponCategory] == "Trap"',
+    "Talismans": '[WeaponCategory] == "Talisman"',
+    "Bucklers": '[WeaponCategory] == "Buckler"',
     "Shields": '[WeaponCategory] == "Shield"',
     "Foci": '[WeaponCategory] == "Focus"',
     "Quivers": '[WeaponCategory] == "Quiver"',

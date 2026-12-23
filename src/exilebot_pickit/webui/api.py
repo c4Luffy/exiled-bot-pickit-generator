@@ -4303,9 +4303,9 @@ class AppApi:
     # ("Wands"), which is also how FRACTURE_TARGETS and the craft-base lists key it.
     _SLOT_CLASS = {"Body Armour": "Body Armours", "Helmet": "Helmets", "Gloves": "Gloves",
                    "Boots": "Boots", "Amulet": "Amulets", "Ring": "Rings", "Belt": "Belts",
-                   "Focus": "Foci", "Quiver": "Quivers", "Bow": "Bows",
+                   "Shield": "Shields", "Focus": "Foci", "Quiver": "Quivers", "Bow": "Bows",
                    "Crossbow": "Crossbows", "Quarterstaff": "Quarterstaves",
-                   "Spear": "Spears", "Mace": "One Hand Maces", "Sceptre": "Sceptres",
+                   "One Hand Sword": "One Hand Swords", "Two Hand Sword": "Two Hand Swords", "Dagger": "Daggers", "Trap": "Traps", "Talisman": "Talismans", "Buckler": "Bucklers", "Spear": "Spears", "Mace": "One Hand Maces", "Sceptre": "Sceptres",
                    "Wand": "Wands", "Staff": "Staves", "Jewel": "Jewels"}
     # Rares roll a generated two-word name in game, so any of these is as real as
     # the next — only the base name and the mods decide anything.

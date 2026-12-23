@@ -6,13 +6,42 @@ from a wiki. There is no published stat-translation file, so each stat id is
 rendered as "<roll> <short label>"; the wording is ours, the numbers and the
 stat itself come straight from the game data.
 
-Only bases this app actually ships appear here (79 of them have
-an implicit at all). Display-only stats are omitted — they aren't a number the
+Only bases this app actually ships appear here. Display-only stats are omitted — they aren't a number the
 player reads off the item.
 """
 from __future__ import annotations
 
 BASE_IMPLICITS: dict = {
+    'Molten Shortsword': '30% base fire damage, ignites burn 15–25% faster',
+    'Messer': '25% less movement penalty while readied',
+    'Machete': 'Off-hand Parry',
+    'Greatsword': '+25% weapon range',
+    'Balanced Longsword': 'Two-handed Parry',
+    'Holy Longsword': '100% chance to purify corpses on kill',
+    'Ornate Knife': 'Lucky damage with ambushing skills',
+    'Storm Dagger': '30% base lightning damage, electrified impales',
+    "Arsonist's Trap": '35% base fire damage, ignites spread',
+    'Voltaic Trap': '25% base lightning damage',
+    'Heavy Trap': '100% chance to rearm after 4 seconds',
+    'Marauding Mace': 'Break 150–250 armour on hit',
+    'Razor Quarterstaff': '100% chance for fissures to branch',
+    'Dreaming Quarterstaff': '+50% broken stance magnitude',
+    'Desolate Crossbow': '+15–25% cooldown recovery',
+    'Ashbark Talisman': '30% base fire damage, +50–80% ignite chance',
+    'Thunder Talisman': '30% base lightning damage, +20–30% shock effect',
+    'Tawhoan Tower Shield': 'Raise Shield',
+    'Vaal Tower Shield': 'Raise Shield',
+    'Fortress Tower Shield': 'Raise Shield',
+    'Golden Targe': 'Parry',
+    'Soaring Targe': 'Parry',
+    'Baroque Targe': 'Parry',
+    'Blacksteel Crest Shield': 'Raise Shield',
+    'Vaal Crest Shield': 'Raise Shield',
+    'Sekheman Crest Shield': 'Raise Shield',
+    'Desert Buckler': 'Parry',
+    'Ancient Buckler': 'Parry',
+    'Gutspike Buckler': 'Parry',
+
     'Absent Amulet': '-1 Maximum prefixes allowed · -1 Maximum suffixes allowed',
     'Abyssal Signet': 'Inflicts Abyssal Wasting on hit',
     'Amber Amulet': '+10-15 Strength',

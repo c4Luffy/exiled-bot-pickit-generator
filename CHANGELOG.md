@@ -6,6 +6,15 @@ download lives.
 
 ---
 
+## [v4.60.0] — 2026-12-23 — More PoE 2 gear and updated rare rules
+
+- Added 18 endgame bases across one-handed swords, two-handed swords, daggers, traps, talismans and bucklers in Magic & Rare, Fracture, Exceptional and Craft Bases.
+- Added rare and fracture rules for shields. Expanded crafting choices for maces, sceptres, shields, belts and quivers.
+- Updated rare scoring and fracture rules using current PoE 2 item stats, including caster skill levels, glove critical chance and quiver damage.
+- The default rare equipment rule still requires item tier 4 or higher. Map tier is separate. Three new spell damage stats are left out because the bot's supported list does not include them.
+
+Generate a new pickit after updating. Existing files keep their old rules.
+
 ## [v4.59.0] — 2026-11-23 — Create your filter works for Path of Exile 1
 
 - **Create your filter is back in PoE 1, and now writes a real PoE 1 filter.**

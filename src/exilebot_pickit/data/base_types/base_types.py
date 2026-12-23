@@ -7,7 +7,7 @@
 _BASE_TYPES_BY_CATEGORY: dict = {
     # Curated best-in-slot exceptional bases (top 3 per attribute
     # subcategory, ranked by defence/DPS from Craft of Exile data,
-    # 2026-07-06). Talismans and Bucklers removed entirely. Belts kept.
+    # 2026-07-06). New weapons ranked by base DPS, bucklers by evasion. Belts kept.
     "Body Armours": (("Soldier Cuirass", 3), ("Warlord Cuirass", 3), ("Utzaal Cuirass", 3), ("Slipstrike Vest", 3), ("Corsair Coat", 3), ("Wyrmscale Coat", 3), ("Vile Robe", 3), ("Feathered Raiment", 3), ("Sacramental Robe", 3), ("Death Mail", 3), ("Dastard Armour", 3), ("Thane Mail", 3), ("Wolfskin Mantle", 3), ("Seastorm Mantle", 3), ("Death Mantle", 3), ("Sleek Jacket", 3), ("Austere Garb", 3), ("Falconer's Jacket", 3),),
     "Helmets": (("Imperial Greathelm", 2), ("Paragon Greathelm", 2), ("Masked Greathelm", 2), ("Freebooter Cap", 2), ("Trapper Hood", 2), ("Desert Cap", 2), ("Ancestral Tiara", 2), ("Kamasan Tiara", 2), ("Sorcerous Tiara", 2), ("Gladiatorial Helm", 2), ("Champion Helm", 2), ("Cryptic Helm", 2), ("Cryptic Crown", 2), ("Divine Crown", 2), ("Saintly Crown", 2), ("Grinning Mask", 2), ("Soaring Mask", 2), ("Faridun Mask", 2), ("Grand Visage", 2),),
     "Gloves": (("Massive Mitts", 2), ("Vaal Mitts", 2), ("Ornate Mitts", 2), ("Polished Bracers", 2), ("Barbed Bracers", 2), ("Grand Bracers", 2), ("Sirenscale Gloves", 2), ("Vaal Gloves", 2), ("Opulent Gloves", 2), ("Blacksteel Gauntlets", 2), ("Cultist Gauntlets", 2), ("Commander Gauntlets", 2), ("Adherent Cuffs", 2), ("Gleaming Cuffs", 2), ("Ancient Cuffs", 2), ("Secured Wraps", 2), ("War Wraps", 2), ("Vaal Wraps", 2), ("Grand Manchettes", 2),),
@@ -15,6 +15,12 @@ _BASE_TYPES_BY_CATEGORY: dict = {
     "Shields": (("Tawhoan Tower Shield", 2), ("Vaal Tower Shield", 2), ("Fortress Tower Shield", 2), ("Golden Targe", 2), ("Soaring Targe", 2), ("Baroque Targe", 2), ("Blacksteel Crest Shield", 2), ("Vaal Crest Shield", 2), ("Sekheman Crest Shield", 2),),
     "Foci": (("Tasalian Focus", 2), ("Sacred Focus", 2), ("Leyline Focus", 2),),
     "Quivers": (("Visceral Quiver", 0), ("Volant Quiver", 0), ("Penetrating Quiver", 0),),
+    "One Hand Swords": (('Molten Shortsword', 2), ('Machete', 2), ('Messer', 2)),
+    "Two Hand Swords": (('Greatsword', 3), ('Holy Longsword', 3), ('Balanced Longsword', 3)),
+    "Daggers": (('Storm Dagger', 2), ('Honed Dagger', 2), ('Ornate Knife', 2)),
+    "Traps": (("Arsonist's Trap", 3), ('Voltaic Trap', 3), ('Heavy Trap', 3)),
+    "Talismans": (('Thunder Talisman', 3), ('Ashbark Talisman', 3), ('Jade Talisman', 3)),
+    "Bucklers": (('Desert Buckler', 2), ('Ancient Buckler', 2), ('Gutspike Buckler', 2)),
     "One Hand Maces": (("Molten Hammer", 2), ("Marauding Mace", 2), ("Fortified Hammer", 2),),
     # Hallowed Sceptre removed 2026-07-12: it is still in the game's item table
     # but does NOT drop (owner searched in-game; NeverSink doesn't list it, nor
