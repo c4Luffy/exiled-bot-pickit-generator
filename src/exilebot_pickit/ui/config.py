@@ -332,11 +332,11 @@ PRESETS = [
                 "rare_gear_enabled": True, "include_bases": False},
     },
     {
-        "key": "currency", "name": "Currency only", "icon": "💰", "strict": 2,
-        "tag": "No gear at all",
-        "picks": "Currency, runes, essences and fragments. Nothing else.",
-        "floors": "Currency & items from 1 ex · no uniques, no rare gear, no bases",
-        "cost": "Pure currency farming. Unique pricing, rare-gear scoring and base rules are all turned off.",
+        "key": "currency", "name": "Currency focus", "icon": "💰", "strict": 2,
+        "tag": "Rare scoring off",
+        "picks": "Focus on currency, runes, essences and fragments.",
+        "floors": "Currency & items from 1 ex · unique pricing and rare scoring off",
+        "cost": "Exceptional bases are off. Craft, Chance, Fracture and flask switches stay as you set them.",
         "cfg": {"min_exalt_gear": 1.0, "min_exalt_unique": 0.0, "auto_floor": False,
                 "rare_gear_enabled": False, "include_bases": False},
         "uniques_off": True,     # also switches every unique_* economy category off

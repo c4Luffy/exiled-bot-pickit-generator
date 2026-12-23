@@ -10,6 +10,9 @@ Everything JS-callable returns plain JSON-able dicts/lists. Long work
 (generation) runs on a worker thread; the page polls status() for log lines.
 """
 
+import copy
+import hashlib
+import json
 import math
 import os
 import random
@@ -805,18 +808,23 @@ class AppApi:
 
     # ── Profiles ──────────────────────────────────────────────────────────────
 
+    _GEAR_DEFAULTS = {
+        "rare_min_tier": "4", "rare_strictness": "balanced", "rare_strictness_slots": {},
+        "rare_gear_enabled": True, "magic_rare_flasks": True,
+    }
+
     def _profile_snapshot(self):
         c = self.cfg
-        import copy as _copy
-        return {"item_states": _copy.deepcopy(c.get("item_states", {})),
-                "category_enabled": _copy.deepcopy(c.get("category_enabled", {})),
+        return {**{k: copy.deepcopy(c.get(k, default)) for k, default in self._GEAR_DEFAULTS.items()},
+                "item_states": copy.deepcopy(c.get("item_states", {})),
+                "category_enabled": copy.deepcopy(c.get("category_enabled", {})),
                 "min_exalt": float(c.get("min_exalt_gear", 0.0)),
                 "min_exalt_gear": float(c.get("min_exalt_gear", 0.0)),
                 "min_exalt_unique": float(c.get("min_exalt_unique", 0.0)),
                 "output_base": c.get("output_base", "poe2_pickit"),
                 "include_bases": bool(c.get("include_bases", True)),
                 "auto_floor": bool(c.get("auto_floor", False)),
-            "auto_floor_pct": int(c.get("auto_floor_pct", 40) or 40),
+                "auto_floor_pct": int(c.get("auto_floor_pct", 40) or 40),
                 "base_quality": int(c.get("base_quality", 25)),
                 "base_min_level": int(c.get("base_min_level", 82))}
 
@@ -846,7 +854,27 @@ class AppApi:
         """
         if not isinstance(prof, dict):
             return {}, "That profile isn't a settings object."
+        from exilebot_pickit.data.rare.rules import STRICTNESS_LEVELS, equipment_tier
         vals, bad = {}, []
+        # Older profiles never stored these settings. Keep the current values for absent keys.
+        for key in cls._GEAR_DEFAULTS:
+            if key not in prof:
+                continue
+            value = prof[key]
+            if key == "rare_min_tier":
+                valid = str(value) == equipment_tier(value)
+                value = str(value)
+            elif key == "rare_strictness":
+                valid = isinstance(value, str) and value in STRICTNESS_LEVELS
+            elif key == "rare_strictness_slots":
+                valid = isinstance(value, dict) and all(
+                    isinstance(level, str) and level in STRICTNESS_LEVELS for level in value.values())
+            else:
+                valid = isinstance(value, bool)
+            if valid:
+                vals[key] = copy.deepcopy(value)
+            else:
+                bad.append(key)
         for key, default in cls._PROFILE_NUM.items():
             v = prof.get(key, default)
             if isinstance(v, bool) or v is None:
@@ -982,8 +1010,20 @@ class AppApi:
 
         if not prof.get("include_bases", True):
             total_off += 1
-            add("Base rules", "EXCLUDED — no craft/exceptional base rules at all",
+            add("Base rules", "Exceptional bases off. Craft bases have separate switches.",
                 warn=True)
+
+        for key, label in (("rare_gear_enabled", "Rare scoring"), ("magic_rare_flasks", "Flask rules")):
+            if prof.get(key) is False:
+                total_off += 1
+                add(label, "Off", warn=True)
+        if "rare_min_tier" in prof:
+            add("Minimum rare tier", str(prof["rare_min_tier"]))
+        if "rare_strictness" in prof:
+            add("Rare strictness", str(prof["rare_strictness"]))
+        overrides = prof.get("rare_strictness_slots")
+        if isinstance(overrides, dict) and overrides:
+            add("Slot overrides", ", ".join(f"{k} = {v}" for k, v in sorted(overrides.items())))
 
         if not total_off:
             add("Loot rules", "Nothing disabled — every category and item stays ON")
@@ -1098,11 +1138,10 @@ class AppApi:
         vals, err = self._clean_profile(prof)
         if err:
             return {"error": err}
-        import copy as _copy
-        self.cfg["item_states"]      = _copy.deepcopy(vals["item_states"])
+        self.cfg["item_states"]      = copy.deepcopy(vals["item_states"])
         # category-wide toggles drive generation, so restore them too (older
         # profiles saved before this existed simply carry an empty dict = all on)
-        self.cfg["category_enabled"] = _copy.deepcopy(vals["category_enabled"])
+        self.cfg["category_enabled"] = copy.deepcopy(vals["category_enabled"])
         self.cfg["min_exalt_gear"]   = vals["min_exalt_gear"]
         self.cfg["min_exalt"]        = self.cfg["min_exalt_gear"]
         self.cfg["min_exalt_unique"] = vals["min_exalt_unique"]
@@ -1112,6 +1151,8 @@ class AppApi:
         self.cfg["auto_floor_pct"]   = vals["auto_floor_pct"]
         self.cfg["base_quality"]     = vals["base_quality"]
         self.cfg["base_min_level"]   = vals["base_min_level"]
+        self.cfg.update({k: vals[k] for k in self._GEAR_DEFAULTS if k in vals})
+        self.cfg["active_preset"] = ""
         self.cfg["active_profile"]   = name
         return _save(self.cfg, info=self.app_info())
 
@@ -1776,8 +1817,7 @@ class AppApi:
         # already on disk, permanently writing the .ipd outside the output
         # folder, and any value that broke app_info() left the UI dead for the
         # rest of the session with the bad config persisted.
-        import copy as _copy
-        cand = _copy.deepcopy(self.cfg)
+        cand = copy.deepcopy(self.cfg)
         applied = 0
         for k, v in data.items():
             if k in DEFAULT_CONFIG and k != "window_geometry_web":
@@ -2391,12 +2431,12 @@ class AppApi:
         illustrative example .ipd line. Classes with at least one target whose
         bot stat id is actually confirmed (``has_verified_target``) are wired
         into real pickit output when enabled; the rest stay reference-only."""
-        def _with_example(t):
-            return {**t, "example": gen.fracture_example_rule(t)}
+        def _with_example(t, category):
+            return {**t, "example": gen.fracture_example_rule(t, category)}
         fb_states = self.cfg.get("item_states", {}).get("_fracture", {})
         return [{"group": g,
                  "classes": [{"name": n,
-                              "targets": [_with_example(t) for t in gen.fracture_targets_for_class(n)],
+                              "targets": [_with_example(t, n) for t in gen.fracture_targets_for_class(n)],
                               "has_verified_target": gen.fracture_has_verified_target(n),
                               "enabled": fb_states.get(n, gen.fracture_default(n)).get("enabled", False)}
                              for n in names]}
@@ -2536,6 +2576,12 @@ class AppApi:
             return {"error": str(e)}
         return {"ok": True}
 
+    @staticmethod
+    def _settings_stamp(snapshot):
+        # Record the options used for the last generated file, without saving a second profile.
+        data = json.dumps(snapshot, sort_keys=True, separators=(",", ":"))
+        return hashlib.sha256(data.encode("utf8")).hexdigest()
+
     def _snapshot(self):
         st = self.cfg.get("item_states", {})
         enabled_cfg = self.cfg.get("category_enabled", {})
@@ -2544,7 +2590,7 @@ class AppApi:
         for _cat, names in gen.craft_base_categories():
             for n in names:
                 cb.setdefault(n, {}).setdefault("ilvl", gen.craft_base_default_ilvl(n))
-        item_states = dict(st)
+        item_states = copy.deepcopy(st)
         item_states["_craftbase"] = cb
         cat_enabled = {c[0]: enabled_cfg.get(c[0], True) for c in gen.ALL_CATEGORIES}
         for apk, _l, _r in self._ap_groups():
@@ -2755,6 +2801,7 @@ class AppApi:
                     save_config(self.cfg)
                     self._log(f"✨ Auto floor ({sf['keep_pct']}%): uniques ≥ {min_unique} ex · rest ≥ {min_gear} ex")
             snap = self._snapshot()
+            settings_stamp = self._settings_stamp(snap)
             self._log(f"Fetching live prices for {league}…")
             stale = set()
             cats = [c for c in gen.ALL_CATEGORIES if snap["cat_enabled"].get(c[0], True)]
@@ -3000,7 +3047,7 @@ class AppApi:
             # Divine rate of the previous run — the summary shows the economy
             # moving ("Divine 412 → 433") instead of a bare number.
             prev_divine = float((hist[-1] if hist else {}).get("divine_rate") or 0)
-            hist.append({"ts": time.strftime("%Y-%m-%d %H:%M"),
+            hist.append({"settings_stamp": settings_stamp, "ts": time.strftime("%Y-%m-%d %H:%M"),
                          "active": active, "commented": commented,
                          "uf": float(min_unique), "gf": float(min_gear),
                          "divine_rate": div_rate,
@@ -3901,6 +3948,12 @@ class AppApi:
                 m = re.search(r"\d+", ln)
                 if m:
                     fields["ilvl"] = int(m.group())
+            elif ln.startswith("Sockets:"):
+                value = ln.partition(":")[2].strip()
+                if value.isdigit():
+                    fields["sockets"] = int(value)
+                elif re.fullmatch(r"[A-Za-z](?:[ -]+[A-Za-z])*", value):
+                    fields["sockets"] = len(re.findall(r"[A-Za-z]", value))
             elif ln.startswith("Quality:"):
                 m = re.search(r"\d+", ln)
                 if m:
@@ -4046,18 +4099,21 @@ class AppApi:
                 break
         return rows, rule
 
-    def _base_rows(self, snap, cands, base, klass, rarity, ilvl, fractured):
+    def _base_rows(self, snap, cands, base, klass, rarity, ilvl, fractured, quality=None, sockets=None):
         """Verdict rows for the curated base sections: craft, chance, exceptional,
         fracture. These are name/class/ilvl rules, so the answer is exact."""
         rows = []
 
         cb = next((c for c in self.craft_bases() if c["base"] in cands), None)
-        if cb:
+        if cb and rarity.lower() == "normal":
             ok_ilvl = ilvl is None or ilvl >= cb["ilvl"]
             if not cb["enabled"]:
                 rows.append({"kind": "ignore", "rule": "Craft base",
                              "detail": f"{cb['base']} is switched off.",
                              "fix": "Craft → switch it back on."})
+            elif ilvl is None:
+                rows.append({"kind": "depends", "rule": "Craft base",
+                             "detail": f"Item level is missing. Needs level {cb['ilvl']} or higher."})
             elif not ok_ilvl:
                 rows.append({"kind": "ignore", "rule": "Craft base",
                              "detail": f"Needs item level {cb['ilvl']}+, this one is {ilvl}.",
@@ -4068,7 +4124,7 @@ class AppApi:
                                        f"meets the {cb['ilvl']}+ requirement."})
 
         chb = next((c for c in self.chance_bases() if c["base"] in cands), None)
-        if chb:
+        if chb and rarity.lower() == "normal":
             rows.append({"kind": "pick" if chb["enabled"] else "ignore",
                          "rule": "Chance base",
                          "detail": ("On — picked for chancing." if chb["enabled"]
@@ -4084,7 +4140,7 @@ class AppApi:
             min_l = int(self.cfg.get("base_min_level", 82))
             min_q = int(self.cfg.get("base_quality", 25))
             inc = bool(snap.get("include_bases", True))
-            is_norm = rarity.lower() == "normal"
+            required = dict(gen._BASE_TYPES_BY_CATEGORY[cat["cat"]])[exb["name"]]
             if not inc:
                 rows.append({"kind": "ignore", "rule": "Exceptional base",
                              "detail": "Base pickup is switched off entirely.",
@@ -4093,43 +4149,40 @@ class AppApi:
                 rows.append({"kind": "ignore", "rule": "Exceptional base",
                              "detail": f"{exb['name']} is switched off.",
                              "fix": "Exceptional → switch it back on."})
-            elif not is_norm:
-                rows.append({"kind": "ignore", "rule": "Exceptional base",
-                             "detail": f"This rule only takes Normal (white) items — yours is {rarity}."})
             elif ilvl is not None and ilvl < min_l:
                 rows.append({"kind": "ignore", "rule": "Exceptional base",
                              "detail": f"Needs item level {min_l}+, this one is {ilvl}.",
                              "fix": f"Settings → lower the base item level to {ilvl}."})
             else:
-                rows.append({"kind": "pick", "rule": "Exceptional base",
-                             "detail": f"On, Normal rarity, item level {min_l}+ — "
-                                       f"but it also needs {min_q}%+ quality, which the "
-                                       "copied text doesn't include. Check that in-game."})
+                meets = ((quality is not None and quality >= min_q)
+                         or (required and sockets is not None and sockets >= required))
+                unknown = quality is None or (required and sockets is None)
+                kind = ("pick" if ilvl is not None else "depends") if meets else (
+                    "depends" if unknown else "ignore")
+                gate = f"{min_q}% quality" + (f" or {required} sockets" if required else "")
+                rows.append({"kind": kind, "rule": "Exceptional base",
+                             "detail": f"Requires item level {min_l}+ and {gate}. "
+                                       + ("Some values are missing from the pasted item." if kind == "depends" else
+                                          "Requirements met." if kind == "pick" else "Below the required quality or socket count.")})
 
-        # Only speak up when the item actually *is* fractured — a fracture rule can
-        # never fire otherwise, so mentioning it on every wand is noise, not a verdict.
-        if klass and fractured:
-            targets = gen.fracture_targets_for_class(klass)
-            fb = snap["item_states"].get("_fracture", {})
-            on = fb.get(klass, gen.fracture_default(klass)).get("enabled", False)
-            if not targets:
-                rows.append({"kind": "ignore", "rule": "Fracture",
-                             "detail": f"No fracture targets are defined for {klass}, so a "
-                                       "fractured one isn't picked up for its fracture."})
-            elif not on:
-                rows.append({"kind": "ignore", "rule": "Fracture",
-                             "detail": f"{klass} is switched off in Fracture.",
-                             "fix": f"Fracture → switch {klass} back on."})
-            else:
-                rows.append({"kind": "depends", "rule": "Fracture",
-                             "detail": f"{klass} is on. It is picked up only if the *fractured* "
-                                       "mod is one of the targets below — compare it against your "
-                                       "item's fractured line.",
-                             # the target's own explanation trails after " (" — the mod
-                             # itself is what the user compares against, so cut there
-                             "targets": [{"tier": t.get("tier", ""),
-                                          "text": (t.get("text") or t.get("id", "")).split(" (")[0]}
-                                         for t in targets][:12]})
+        # The emitted rules check rarity, base, tier and stat, not a fractured marker.
+        if klass and rarity.lower() in ("magic", "rare"):
+            from exilebot_pickit.data import fracture_bases as fb
+            group = next((cat for cat, entries in gen._BASE_TYPES_BY_CATEGORY.items()
+                          if base in dict(entries)), klass)
+            selectors = fb._fracture_base_selectors(group) or []
+            matches = f'[Type] == "{base}"' in selectors
+            enabled = snap["item_states"].get("_fracture", {}).get(group, {}).get("enabled", True)
+            targets = [t for t in gen.fracture_targets_for_class(group)
+                       if (not t.get("magic_only") or rarity.lower() == "magic")
+                       and fb._fracture_target_condition(t)]
+            if targets and (matches or fractured):
+                reason = (f"{group} is switched off." if not enabled else
+                          f"{base} is outside the selected bases." if not matches else
+                          f"Needs item tier {fb.FRACTURE_MIN_ITEM_TIER}+ and a matching modifier.")
+                rows.append({"kind": "depends" if enabled and matches else "ignore",
+                             "rule": "Fracture", "detail": reason,
+                             "targets": [{"tier": t["tier"], "text": t["text"]} for t in targets]})
         return rows
 
     def item_check_context(self):
@@ -4150,6 +4203,9 @@ class AppApi:
             uniq = float(self.cfg.get("min_exalt_unique", 0.0) or 0.0)
             was_g = float(last.get("gf") or 0.0)
             was_u = float(last.get("uf") or 0.0)
+            if last.get("settings_stamp") and last["settings_stamp"] != self._settings_stamp(self._snapshot()):
+                return {"stale": True, "detail": "Pickup settings changed after your last pickit. "
+                        "These results use your current settings. Generate again to update the file."}
             if abs(gear - was_g) < 1e-9 and abs(uniq - was_u) < 1e-9:
                 return {"stale": False}
             return {"stale": True, "was_gear": was_g, "was_unique": was_u,
@@ -4188,10 +4244,16 @@ class AppApi:
 
         # Waystones — [Category] rules, so match on the item class instead.
         if "waystone" in low_class or any("waystone" in c.lower() for c in cands):
-            for ln in gen.build_waystone_lines():
+            states = snap["item_states"].get("waystones", {})
+            disabled = {n for n, state in states.items() if not state.get("enabled", True)}
+            if not snap["cat_enabled"].get("waystones", True):
+                disabled.update(gen.WAYSTONE_TOGGLE_NAMES.values())
+            if gen.WAYSTONE_TOGGLE_NAMES.get(low_rar.title()) in disabled:
+                return [{"kind": "ignore", "rule": "Waystones", "detail": "This rarity is switched off."}]
+            for ln in gen.build_waystone_lines(disabled):
                 if ln.startswith("[") and f'"{(rarity or "Normal").title()}"' in ln:
                     out.append({"kind": "pick", "rule": ln.split("//")[0].strip(),
-                                "why": "Waystones are picked up by tier, not by name."})
+                                "detail": "Waystones are picked up by tier, not by name."})
                     break
 
         # Magic/Rare flasks — only Rare had a branch, so Magic answered "none".
@@ -4205,7 +4267,7 @@ class AppApi:
                 rn = _names(ln)
                 if (rn & cands) or any(n in c for n in rn for c in cands if c):
                     out.append({"kind": "depends", "rule": ln.split("//")[0].strip(),
-                                "why": "Kept only if the charge roll is high enough — "
+                                "detail": "Kept only if the charge roll is high enough — "
                                        "pasted text doesn't carry that, so the bot "
                                        "decides after pickup."})
                     break
@@ -4218,7 +4280,7 @@ class AppApi:
             for rule_name in _names(ln):
                 if any(rule_name.startswith(c + " (") for c in cands if c):
                     out.append({"kind": "pick", "rule": ln.split("//")[0].strip(),
-                                "why": "Your pickit lists this by its exact variant name."})
+                                "detail": "Your pickit lists this by its exact variant name."})
                     return out
         return out
 
@@ -4239,12 +4301,11 @@ class AppApi:
                      if base in spec["bases"]), None)
         if slot is None:
             return [{"kind": "ignore", "rule": "Rare gear",
-                     "detail": f"No rare recipe covers the base '{base}', so this rare is "
-                               "never picked up no matter how it rolled."}]
+                     "detail": f"No rare recipe covers the base '{base}'. It is never picked up by rare scoring."}]
         spec = rare_rules.RARE_GEAR[slot]
-        if slot in self.rare_slot_disabled():
+        if not snap["item_states"].get("_raregear", {}).get(slot, {}).get("enabled", True):
             return [{"kind": "ignore", "rule": f"Rare gear · {slot}",
-                     "detail": f"The {slot} slot is switched off, so this rare is never picked up.",
+                     "detail": f"The {slot} slot is off. Other rules may still apply.",
                      "fix": f"Magic & Rare → switch {slot} back on."}]
         stats = [{"stat": rare_rules.STAT_LABELS.get(sid, sid), "w": w}
                  for sid, w in spec["weights"].items()]
@@ -4325,13 +4386,20 @@ class AppApi:
     _RARE_NAMES = ["Dust Song", "Widow Grasp", "Gloom Bite", "Carrion Whisper",
                    "Bramble Sorrow", "Vestige Howl", "Hollow Vow", "Rift Mourning"]
 
+    @classmethod
+    def _base_class(cls, slot, base):
+        if slot == "Mace" and base in dict(gen._BASE_TYPES_BY_CATEGORY["Two Hand Maces"]):
+            return "Two Hand Maces"
+        return cls._SLOT_CLASS.get(slot, slot)
+
     @staticmethod
     def _bases_by_class():
         """base names the game can actually drop, grouped by item class."""
         from exilebot_pickit.data.rare import rules as rare_rules
         out = {cat: list(names) for cat, names in gen.craft_base_categories()}
         for slot, spec in rare_rules.RARE_GEAR.items():
-            out.setdefault(AppApi._SLOT_CLASS.get(slot, slot), []).extend(spec["bases"])
+            for base in spec["bases"]:
+                out.setdefault(AppApi._base_class(slot, base), []).append(base)
         return {k: sorted(set(v)) for k, v in out.items() if v}
 
     # our target text states a mod's range ("20-45%"); a real item shows one roll
@@ -4375,7 +4443,7 @@ class AppApi:
         from exilebot_pickit.data.rare import rules as rare_rules
         slot = random.choice(list(rare_rules.RARE_GEAR))
         base = random.choice(rare_rules.RARE_GEAR[slot]["bases"])
-        klass = self._SLOT_CLASS.get(slot, slot)
+        klass = self._base_class(slot, base)
         out = [f"Item Class: {klass}", "Rarity: Rare", random.choice(self._RARE_NAMES),
                base, "--------", "Item Level: 81", "--------"]
         out += self._mods_for_class(klass, 3) or ["(rare modifiers)"]
@@ -4450,7 +4518,7 @@ class AppApi:
             if league:
                 rows, rule = self._economy_rows(league, snap, gear, uniq, cands, rarity)
             fractured = "fractured" in (text or "").lower()
-            rows += self._base_rows(snap, cands, base, klass, rarity, ilvl, fractured)
+            rows += self._base_rows(snap, cands, base, klass, rarity, ilvl, fractured, qual, it.get("sockets"))
             rows += self._rare_rows(snap, base, rarity)
             rows += self._static_section_rows(snap, cands, klass, rarity)
 

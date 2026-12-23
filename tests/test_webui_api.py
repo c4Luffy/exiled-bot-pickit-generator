@@ -1753,3 +1753,84 @@ def test_rare_tier_preview_matches_output_and_item_check(api):
     assert "item tier 2" in row["detail"]
     api.set_rare_min_tier("99")
     assert api.rare_recipes()["min_tier"] == "4"
+
+
+def test_checker_does_not_apply_normal_rules_to_rare_gear(api):
+    for cls, base in [("Daggers", "Storm Dagger"), ("Rings", "Gold Ring")]:
+        result = api.check_item(f"Item Class: {cls}\nRarity: Rare\nX\n{base}\n--------\nItem Level: 84")
+        assert result["verdict"] == "depends", result
+        assert not any(r["kind"] == "pick" for r in result["rows"])
+
+
+def test_checker_exceptional_checks_quality_or_sockets_and_level(api):
+    api.cfg["item_states"] = {"_craftbase": {"Storm Dagger": {"enabled": False}}}
+    def check(quality, sockets, level):
+        result = api.check_item("Item Class: Daggers\nRarity: Rare\nX\nStorm Dagger\n--------\n"
+                                f"Quality: +{quality}%\nSockets: {sockets}\nItem Level: {level}")
+        return next(r["kind"] for r in result["rows"] if r["rule"] == "Exceptional base")
+    assert check(25, "S", 82) == "pick"
+    assert check(10, "S S", 82) == "pick"
+    assert check(10, "S", 82) == "ignore"
+    assert check(25, "S S", 81) == "ignore"
+
+
+def test_preview_matches_selected_fracture_category(api):
+    from exilebot_pickit.data.fracture_bases import _fracture_base_selectors
+    for group in api.fracture_classes():
+        for cls in group["classes"]:
+            selectors = _fracture_base_selectors(cls["name"])
+            for target in cls["targets"]:
+                assert all(any(line.startswith(sel + " &&") for sel in selectors)
+                           for line in target["example"].splitlines()), (cls["name"], target["id"])
+
+
+def test_checker_matches_fracture_rules_for_ordinary_magic_bases(api):
+    text = "Item Class: Daggers\nRarity: Magic\nStorm Dagger\n--------\nItem Level: 81"
+    result = api.check_item(text)
+    assert any(r["rule"] == "Fracture" and r["kind"] == "depends" for r in result["rows"])
+
+
+def test_tier_change_marks_last_pickit_outdated(api):
+    api._generate("L", 0, 0)
+    assert not api.item_check_context()["stale"]
+    api.set_rare_min_tier("3")
+    assert api.item_check_context()["stale"]
+
+
+def test_two_hand_mace_samples_are_in_correct_category(api):
+    by_class = api._bases_by_class()
+    assert "Tawhoan Greatclub" in by_class["Two Hand Maces"]
+    assert "Tawhoan Greatclub" not in by_class["One Hand Maces"]
+
+
+def test_disabled_waystones_do_not_show_as_pick(api):
+    item = "Item Class: Waystones\nRarity: Rare\nX\nWaystone (Tier 14)\n--------"
+    api.cfg["item_states"]["waystones"] = {"Rare Waystones": {"enabled": False}}
+    assert api.check_item(item, "L")["verdict"] != "pick"
+    api.cfg["item_states"].clear()
+    api.cfg["category_enabled"]["waystones"] = False
+    assert api.check_item(item, "L")["verdict"] != "pick"
+
+
+def test_profile_remembers_rare_controls(api):
+    opts = {"rare_gear_enabled": False, "magic_rare_flasks": False, "rare_min_tier": "2",
+            "rare_strictness": "strict", "rare_strictness_slots": {"Dagger": "looser"}}
+    api.cfg.update(opts)
+    api.profile_save("gear")
+    api.cfg.update(rare_min_tier="5", rare_gear_enabled=True, magic_rare_flasks=True,
+                   rare_strictness="balanced", rare_strictness_slots={})
+    assert api.profile_load("gear")["ok"]
+    assert {k: api.cfg[k] for k in opts} == opts
+    api.cfg["profiles"]["legacy"] = {"include_bases": True}
+    assert api.profile_load("legacy")["ok"]
+    assert {k: api.cfg[k] for k in opts} == opts
+
+
+def test_currency_preset_describes_remaining_rules(api, tmp_path):
+    api.apply_preset("currency")
+    api._generate("L", 1, 0)
+    text = (tmp_path / "t.ipd").read_text(encoding="utf8")
+    assert '[Type] == "Storm Dagger" && [Rarity] == "Normal"' in text
+    assert '[Type] == "Storm Dagger" && [Rarity] == "Magic"' in text
+    preset = next(p for p in api.presets()["presets"] if p["key"] == "currency")
+    assert "Fracture" in preset["cost"] and "Craft" in preset["cost"]

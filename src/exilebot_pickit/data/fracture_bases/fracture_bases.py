@@ -469,13 +469,13 @@ _FRACTURE_OR_GROUP_IDS = {
 }
 
 
-def fracture_example_rule(target: dict) -> str:
+def fracture_example_rule(target: dict, item_class=None) -> str:
     """Illustrative .ipd lines for a Fracture Bases target — the SAME lines the
     real emitted rule produces: ONE line per base (top-N, never an OR-group)
     and per rarity, so the tab shows exactly what the bot gets. Uses a verified
     bot stat expression where one has been confirmed against the bot's own
     files; otherwise an explicit "unverified" placeholder rather than a guess."""
-    cls = target["classes"][0]
+    cls = item_class or target["classes"][0]
     selectors = _fracture_base_selectors(cls) or [f'[Category] == "{cls}"']
     rarities = ["Magic"] if target.get("magic_only") else ["Magic", "Rare"]
     tail = "// FRACTURE BASES EXAMPLE — illustration only, not an active pickit rule"

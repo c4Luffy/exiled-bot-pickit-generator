@@ -1573,17 +1573,17 @@
 
 <!-- ══ EXCEPTIONAL ══ -->
 <div class="page" id="p-exc">
-  <h1>Exceptional Bases</h1><div class="sub">The strongest version of every gear slot — kept as white items to craft on. <span id="excCount"></span></div>
+  <h1>Exceptional Bases</h1><div class="sub">Choose bases to keep for quality or extra sockets, regardless of rarity. <span id="excCount"></span></div>
   <div class="card" style="border-color:var(--gold-dim)"><h2>💡 How exceptional bases work</h2>
     <div class="hint" style="margin:0">An <b>exceptional</b> base rolls <b>one extra rune socket</b> compared to a normal base — more runes = a stronger item, which is why the bot keeps them. The extra socket depends on the slot:</div>
     <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:12px">
       <div style="display:flex;align-items:center;gap:9px">
         <span style="letter-spacing:2px;color:var(--gold);font-size:15px">◈◈◈</span>
-        <span><b>3 sockets</b> <span class="hint" style="margin:0">(normal 2) — body armour, 2H maces, quarterstaves, staves, bows, crossbows</span></span>
+        <span><b>3 sockets</b> <span class="hint" style="margin:0">(normal 2) — body armour, 2H swords and maces, quarterstaves, staves, bows, crossbows, traps, talismans</span></span>
       </div>
       <div style="display:flex;align-items:center;gap:9px">
         <span style="letter-spacing:2px;color:var(--gold);font-size:15px">◈◈</span>
-        <span><b>2 sockets</b> <span class="hint" style="margin:0">(normal 1) — gloves, boots, helmets, shields, foci, 1H weapons</span></span>
+        <span><b>2 sockets</b> <span class="hint" style="margin:0">(normal 1) — gloves, boots, helmets, shields, bucklers, foci, 1H weapons</span></span>
       </div>
     </div>
     <!-- Belts and quivers take no runes at all, so the socket rule above simply
@@ -1591,9 +1591,9 @@
          explained entirely by rune sockets reads like a mistake. -->
     <div class="hint" style="margin-top:10px">Belts and quivers take <b>no runes</b>, so the socket rule doesn't apply to them — they're listed because they're still the strongest base of their slot to craft on.</div>
   </div>
-  <div class="card"><h2>🧱 White bases</h2>
-    <div class="hint">Exceptional bases can roll an <b>extra rune socket</b> (e.g. gloves with 2 instead of 1) — that's what makes them special and worth crafting on. Blank (Normal) ones are kept to craft or sell to crafters. No market listing, so your value floors don't apply; the quality and item-level gates below decide what's worth the pickup.</div>
-    <div class="set-row"><div class="lab"><b>Pick up white exceptional bases</b><span>Normal rarity, gated by quality &amp; item level below</span></div><div class="sp"></div>
+  <div class="card"><h2>🧱 Exceptional bases</h2>
+    <div class="hint">These rules check the listed bases for high quality or extra rune sockets. Market prices do not affect them. Craft Bases has separate rules for normal items.</div>
+    <div class="set-row"><div class="lab"><b>Pick up exceptional bases</b><span>Any rarity. Requires the item level below and either high quality or enough sockets.</span></div><div class="sp"></div>
       <div class="switch" id="swBases"><i></i></div></div>
     <div class="set-row"><div class="lab"><b>Minimum quality %</b><span>Exceptional bases roll 21–30% quality</span></div><div class="sp"></div>
       <input type="number" id="baseQ" min="21" max="30" style="width:80px;text-align:center"></div>
@@ -3264,7 +3264,8 @@ $("profSel").onchange=async()=>{const n=$("profSel").value;
   const r=await api().profile_load(n);
   if(r.ok){info=r.info;applyInfo(info);eco=null;
     $("profHint").textContent="Active: "+n;$("profHint").title=n;
-    toast("Profile loaded: "+n);}};
+    toast("Profile loaded: "+n);}
+  else toast(r.error||"Could not load this profile.");};
 $("profExport").onclick=async()=>{
   const n=$("profSel").value;
   if(!n)return toast("Pick a profile to export first");
@@ -4159,8 +4160,8 @@ function renderExcGrid(){
 let fracCls=null,fracSel=null,fracExamples={};
 function gen_isWired(t){return !(t.example||"").includes("UNVERIFIED_STAT_ID");}
 const FRAC_TIER_COLOR={"S+":"#e0455a","S":"#d99b3c","A+":"#5b8fd6","A":"#6fae5f"};
-async function loadFracture(force){
-  if(!fracCls||force)fracCls=await api().fracture_classes();
+async function loadFracture(){
+  fracCls=await api().fracture_classes();
   buildFracSide();
   if(!fracSel)fracSel=fracCls[0]&&fracCls[0].classes[0]&&fracCls[0].classes[0].name;
   renderFracture();
@@ -4205,7 +4206,7 @@ function renderFracture(){
     c.enabled=!c.enabled;
     sw.classList.toggle("on",c.enabled);
     await api().set_fracture(c.name,c.enabled);
-    loadFracture(true);
+    loadFracture();
   };
   $("fracToggleNote").textContent=c.has_verified_target
     ?""
@@ -4988,7 +4989,7 @@ $("dbgWipe").onclick=()=>dbg("Ready.");
 const ICK_VD={
   pick   :{c:"pick",   i:"\u2705", t:"Picked up",            s:"Your bot stops and takes this."},
   ignore :{c:"ignore", i:"\u274c", t:"Ignored",              s:"Your bot walks straight past this."},
-  depends:{c:"depends",i:"\u26a0\ufe0f", t:"Depends on the rolls", s:"The bot decides this in-game, from the item's real mods."},
+  depends:{c:"depends",i:"\u26a0\ufe0f", t:"More information needed", s:"Check the conditions below before deciding whether this item qualifies."},
   none   :{c:"ignore", i:"\u274c", t:"No rule matches",      s:"Nothing in your pickit targets this item."}};
 const ickPill=k=>k==="pick"?'<span class="pill on">\u2713 picked</span>'
   :k==="ignore"?'<span class="pill">\u2717 ignored</span>'
@@ -5018,7 +5019,7 @@ $("ickRun").onclick=async()=>{
           <span style="color:var(--dim);font-size:12.5px;flex:1">${esc(row.detail)}</span></div>
         ${row.fix?'<div class="ick-fix">\ud83d\udd27 '+esc(row.fix)+"</div>":""}
         ${row.weights?'<div class="ick-fix">Stats it scores: '+row.weights.map(w=>esc(w.stat)+" \u00d7"+w.w).join(" \u00b7 ")+" \u2014 taken at "+esc(row.threshold)+"+</div>":""}
-        ${row.targets?'<div class="ick-fix">Picked only if the fractured mod is one of these:'
+        ${row.targets?'<div class="ick-fix">Fracture targets for this gear type:'
           +row.targets.map(t=>'<div class="ick-t"><span class="ick-tier">'+esc(t.tier)+"</span>"+esc(t.text)+"</div>").join("")+"</div>":""}
       </div>`).join("")
     +(r.rule?'<div class="hint" style="margin-top:12px">This is the line in your pickit that takes it \u2014 click it to find it in Preview:</div><pre class="ick-rule" id="ickRule" title="Jump to this line in Preview">'+esc(r.rule)+"</pre>":"");
