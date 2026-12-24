@@ -6,6 +6,16 @@ download lives.
 
 ---
 
+## [v4.60.2] — 2026-12-23 — Pickup checks and saved profiles
+
+- Item Check no longer counts rare gear as a match for normal-only Craft or Chance rules. It checks Exceptional quality, socket count and item level, and respects disabled Waystones.
+- Fracture previews use the selected gear type. Item Check now considers eligible Magic and Rare bases even when they are not already fractured. Two-handed mace examples appear under the right category.
+- New profiles remember the minimum rare tier, scoring settings, gear switches and flask settings. Older profiles keep your current choices for missing settings.
+- Item Check warns when pickup settings have changed since generation. Generate once with this version to start tracking changes.
+- Renamed Currency only to Currency focus. Craft, Chance, Fracture and flask switches still work independently.
+
+Save your profile again to include the new settings.
+
 ## [v4.60.1] — 2026-12-23 — Choose the minimum rare item tier
 
 - Choose the minimum rare item tier in Magic & Rare. The default stays at tier 4. Lower it to check more drops without changing the score. Jewels and Fracture rules are unchanged.

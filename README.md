@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/download/v4.60.1/ExileBot2PickitGenerator.exe"><img alt="Download v4.60.1 for Windows" src="https://img.shields.io/badge/Download-v4.60.1-c99a4a?style=for-the-badge&labelColor=171411&logo=windows11&logoColor=e8e0d3"></a>
+  <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/download/v4.60.2/ExileBot2PickitGenerator.exe"><img alt="Download v4.60.2 for Windows" src="https://img.shields.io/badge/Download-v4.60.2-c99a4a?style=for-the-badge&labelColor=171411&logo=windows11&logoColor=e8e0d3"></a>
   <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/releases"><img alt="Total downloads" src="https://img.shields.io/github/downloads/c4Luffy/exiled-bot-pickit-generator/total?style=for-the-badge&label=Downloads&labelColor=171411&color=829d78"></a>
 </p>
 
@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="https://c4luffy.github.io/exiled-bot-pickit-generator/">Website</a> ·
-  <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/tag/v4.60.1">Release notes</a> ·
+  <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/tag/v4.60.2">Release notes</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://discord.gg/T7DU3Afve6">Discord</a> ·
   <a href="https://github.com/c4Luffy/exiled-bot-pickit-generator/issues">Issues</a>
@@ -113,7 +113,7 @@ Rare gear stays honest. If no recipe covers the base or its slot is disabled, th
 - Unusual item-name characters are excluded and reported instead of disappearing silently.
 - The app never asks for your Path of Exile account.
 
-Windows SmartScreen may ask for confirmation because this free community executable is not code-signed. You can verify the release with its [published SHA-256 checksum](https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/download/v4.60.1/SHA256SUMS.txt).
+Windows SmartScreen may ask for confirmation because this free community executable is not code-signed. You can verify the release with its [published SHA-256 checksum](https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/download/v4.60.2/SHA256SUMS.txt).
 
 **What it needs:** Windows 10 or 11, and the free [Microsoft Edge WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/) that draws the window. Windows 11 already includes it, and on Windows 10 it normally arrives with Microsoft Edge — but not on every install. If it is missing, the app says so and links the download rather than opening a blank window.
 
@@ -123,9 +123,19 @@ Windows SmartScreen may ask for confirmation because this free community executa
 2. **Reselect the optional game filter after every save or regeneration.** Choose it again under **Options → Game → Filters**. Exiled Bot reads the `.ipd`, not the `.filter`.
 3. **Turn Hide everything else off while botting.** Hidden ground labels can stall pickup.
 
-## Current release: v4.60.1
+## Current release: v4.60.2
 
-### Choose the minimum rare item tier
+### Pickup checks and saved profiles
+
+- Item Check no longer counts rare gear as a match for normal-only Craft or Chance rules. It checks Exceptional quality, socket count and item level, and respects disabled Waystones.
+- Fracture previews use the selected gear type. Item Check now considers eligible Magic and Rare bases even when they are not already fractured. Two-handed mace examples appear under the right category.
+- New profiles remember the minimum rare tier, scoring settings, gear switches and flask settings. Older profiles keep your current choices for missing settings.
+- Item Check warns when pickup settings have changed since generation. Generate once with this version to start tracking changes.
+- Renamed Currency only to Currency focus. Craft, Chance, Fracture and flask switches still work independently.
+
+Save your profile again to include the new settings.
+
+### v4.60.1 — Choose the minimum rare item tier
 
 - Choose the minimum rare item tier in Magic & Rare. The default stays at tier 4. Lower it to check more drops without changing the score. Jewels and Fracture rules are unchanged.
 - The item checker now shows your chosen tier and score, including per-slot settings.
@@ -366,7 +376,7 @@ Older releases than these are in the [changelog](CHANGELOG.md).
 
 </details>
 
-[Read the complete v4.60.1 release notes](https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/tag/v4.60.1) · [full changelog](CHANGELOG.md)
+[Read the complete v4.60.2 release notes](https://github.com/c4Luffy/exiled-bot-pickit-generator/releases/tag/v4.60.2) · [full changelog](CHANGELOG.md)
 
 <details>
 <summary><strong>Everything included</strong></summary>
