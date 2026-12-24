@@ -6,7 +6,7 @@ download lives.
 
 ---
 
-## [v4.60.2] — 2026-12-23 — Pickup checks and saved profiles
+## [v4.60.2] — 2026-12-24 — Pickup checks and saved profiles
 
 - Item Check no longer counts rare gear as a match for normal-only Craft or Chance rules. It checks Exceptional quality, socket count and item level, and respects disabled Waystones.
 - Fracture previews use the selected gear type. Item Check now considers eligible Magic and Rare bases even when they are not already fractured. Two-handed mace examples appear under the right category.
